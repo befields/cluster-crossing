@@ -13,3 +13,7 @@ __pycache__/
 *.pyc
 UserSettings/
 node_modules/
+
+# Agent tools: keep only the shared project settings; personal and local files stay out
+.claude/*
+!.claude/settings.json
