@@ -14,15 +14,18 @@ const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const SHOTS = path.resolve(__dirname, '..', 'shots');
 const SELFTEST_STEPS = ['start', 'move', 'act', 'hud', 'answer', 'wrong-answer', 'audio', 'scores'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// The game clamps each frame to 0.05 s, so when software rendering manages only a few frames a
+// second, game time runs several times slower than the clock: waits on game events get 60 s.
+const GAME_WAIT = 60000;
 
-async function open(browser, query) {
+async function open(browser, query, size = { width: 960, height: 540 }) {
   const page = await browser.newPage();
   const errors = [];
   const requests = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('request', (r) => { const u = r.url(); if (!/^(file|data|blob):/.test(u)) requests.push(u); });
-  await page.setViewport({ width: 960, height: 540 });
+  await page.setViewport(size);
   await page.goto(GAME + query);
   await page.bringToFront();
   await page.waitForFunction(() => window.game && window.game.state, { timeout: 30000 });
@@ -42,11 +45,11 @@ const get = (page) => page.evaluate(() => {
   const g = window.game;
   return { state: g.state, menuSel: g.menuSel, x: g.ppos.x, row: g.playerRow, score: g.score, lives: g.lives, hopping: g.hopping, music: g.sound.musicOn };
 });
-const waitFor = (page, fn, arg, timeout = 15000) => page.waitForFunction(fn, { timeout, polling: 50 }, arg);
+const waitFor = (page, fn, arg, timeout = GAME_WAIT) => page.waitForFunction(fn, { timeout, polling: 50 }, arg);
 const press = async (page, key, settle = 400) => { await page.keyboard.press(key); await sleep(settle); };
 
 async function realInput(browser) {
-  const t = await open(browser, '');
+  const t = await open(browser, '', { width: 640, height: 360 }); // small, for more frames a second
   const { page } = t;
   const fails = [];
   const check = (ok, msg) => { if (!ok) fails.push(msg); return ok; };
@@ -80,7 +83,7 @@ async function realInput(browser) {
     // draws few frames a second, so a clear gap can be missed: then hop anyway and retry if hit).
     let forward = false, detail = '';
     for (let attempt = 0; attempt < 6 && !forward; attempt++) {
-      await page.waitForFunction(() => window.game.state === 'playing', { timeout: 15000, polling: 50 });
+      await page.waitForFunction(() => window.game.state === 'playing', { timeout: GAME_WAIT, polling: 50 });
       await page.waitForFunction(() => window.game.roadClearNear(1, window.game.ppos.x, 2.2), { timeout: 5000, polling: 'raf' }).catch(() => {});
       const before = await get(page);
       if (before.lives <= 1 && attempt > 0) break; // keep the last life for the pause and music checks
@@ -92,7 +95,7 @@ async function realInput(browser) {
     }
     check(forward, `Arrow Up hops forward a row and scores (${detail})`);
 
-    await page.waitForFunction(() => window.game.state === 'playing', { timeout: 15000, polling: 50 });
+    await page.waitForFunction(() => window.game.state === 'playing', { timeout: GAME_WAIT, polling: 50 });
     await press(page, 'p');
     s = await get(page);
     check(s.state === 'paused', `P pauses (state ${s.state})`);
