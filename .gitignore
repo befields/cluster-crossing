@@ -1,0 +1,14 @@
+# Unity generated / large
+unity/Library/
+unity/Build/
+unity/Logs/
+unity/Temp/
+unity/obj/
+unity/UserSettings/
+# local build output and test pictures
+web/dist/
+web/node_modules/
+shots/
+__pycache__/
+*.pyc
+UserSettings/

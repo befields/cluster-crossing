@@ -1,0 +1,551 @@
+{
+ "version": 1,
+ "values": [
+  {
+   "name": "board columns",
+   "group": "board",
+   "value": 15,
+   "unit": "cells",
+   "source": "game.js T.MinX/T.MaxX",
+   "estimated": true
+  },
+  {
+   "name": "board rows",
+   "group": "board",
+   "value": 13,
+   "unit": "rows",
+   "source": "game.js laneDefs/T.GoalRow",
+   "estimated": true
+  },
+  {
+   "name": "cell size",
+   "group": "board",
+   "value": 1.0,
+   "unit": "m",
+   "source": "game.js buildBoard",
+   "estimated": true
+  },
+  {
+   "name": "answer gates",
+   "group": "board",
+   "value": 4,
+   "source": "game.js GATE_X",
+   "estimated": true
+  },
+  {
+   "name": "gate entry tolerance",
+   "group": "board",
+   "value": 0.85,
+   "unit": "m",
+   "source": "game.js tryHop",
+   "estimated": true
+  },
+  {
+   "name": "hop time",
+   "group": "movement",
+   "value": 0.14,
+   "unit": "s",
+   "source": "game.js T.HopTime",
+   "estimated": true
+  },
+  {
+   "name": "hop height",
+   "group": "movement",
+   "value": 0.45,
+   "unit": "m",
+   "source": "game.js T.HopHeight",
+   "estimated": true
+  },
+  {
+   "name": "hop distance",
+   "group": "movement",
+   "value": 1,
+   "unit": "cells",
+   "source": "game.js tryHop",
+   "estimated": true
+  },
+  {
+   "name": "input buffer",
+   "group": "movement",
+   "value": 1,
+   "unit": "queued hops",
+   "source": "game.js updatePlaying",
+   "estimated": true
+  },
+  {
+   "name": "swept away limit",
+   "group": "movement",
+   "value": 7.4,
+   "unit": "m",
+   "source": "game.js updatePlaying",
+   "estimated": true
+  },
+  {
+   "name": "move keys",
+   "group": "controls",
+   "value": "arrows / WASD / tap",
+   "source": "game.js onKey/onPointer",
+   "estimated": true
+  },
+  {
+   "name": "pause key",
+   "group": "controls",
+   "value": "P or Esc",
+   "source": "game.js updatePlaying",
+   "estimated": true
+  },
+  {
+   "name": "music toggle key",
+   "group": "controls",
+   "value": "M",
+   "source": "game.js onKey",
+   "estimated": true
+  },
+  {
+   "name": "sound effects toggle key",
+   "group": "controls",
+   "value": "N",
+   "source": "game.js onKey",
+   "estimated": true
+  },
+  {
+   "name": "fullscreen key",
+   "group": "controls",
+   "value": "F",
+   "source": "game.js onKey",
+   "estimated": true
+  },
+  {
+   "name": "row 1 truck speed",
+   "group": "lanes",
+   "value": 1.5,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 1 truck count",
+   "group": "lanes",
+   "value": 3,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 1 truck length",
+   "group": "lanes",
+   "value": 1.8,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 2 bug speed",
+   "group": "lanes",
+   "value": 1.9,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 2 bug count",
+   "group": "lanes",
+   "value": 4,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 2 bug length",
+   "group": "lanes",
+   "value": 0.8,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 3 truck speed",
+   "group": "lanes",
+   "value": 2.3,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 3 truck count",
+   "group": "lanes",
+   "value": 3,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 3 truck length",
+   "group": "lanes",
+   "value": 1.8,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 4 bug speed",
+   "group": "lanes",
+   "value": 1.4,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 4 bug count",
+   "group": "lanes",
+   "value": 5,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 4 bug length",
+   "group": "lanes",
+   "value": 0.8,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 5 fast bug speed",
+   "group": "lanes",
+   "value": 3.4,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 5 fast bug count",
+   "group": "lanes",
+   "value": 2,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 5 fast bug length",
+   "group": "lanes",
+   "value": 0.8,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 7 container speed",
+   "group": "lanes",
+   "value": 1.2,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 7 container count",
+   "group": "lanes",
+   "value": 3,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 7 container length",
+   "group": "lanes",
+   "value": 3,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 8 pod raft speed",
+   "group": "lanes",
+   "value": 1.7,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 8 pod raft count",
+   "group": "lanes",
+   "value": 4,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 8 pod raft length",
+   "group": "lanes",
+   "value": 3,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 9 container speed",
+   "group": "lanes",
+   "value": 2.1,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 9 container count",
+   "group": "lanes",
+   "value": 3,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 9 container length",
+   "group": "lanes",
+   "value": 4,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 10 pod raft speed",
+   "group": "lanes",
+   "value": 1.5,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 10 pod raft count",
+   "group": "lanes",
+   "value": 5,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 10 pod raft length",
+   "group": "lanes",
+   "value": 2,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 11 container speed",
+   "group": "lanes",
+   "value": 1.8,
+   "unit": "cells/s",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 11 container count",
+   "group": "lanes",
+   "value": 3,
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "row 11 container length",
+   "group": "lanes",
+   "value": 3,
+   "unit": "cells",
+   "source": "game.js laneDefs",
+   "estimated": true
+  },
+  {
+   "name": "hazard hit margin",
+   "group": "lanes",
+   "value": 0.3,
+   "unit": "m",
+   "source": "game.js updatePlaying",
+   "estimated": true
+  },
+  {
+   "name": "platform margin",
+   "group": "lanes",
+   "value": 0.12,
+   "unit": "m",
+   "source": "game.js updatePlaying",
+   "estimated": true
+  },
+  {
+   "name": "pod sink cycle",
+   "group": "lanes",
+   "value": 7.0,
+   "unit": "s",
+   "source": "game.js update (movers)",
+   "estimated": true
+  },
+  {
+   "name": "difficulty speed step",
+   "group": "difficulty",
+   "value": 0.07,
+   "unit": "x per right answer",
+   "source": "game.js speedMult",
+   "estimated": true
+  },
+  {
+   "name": "difficulty speed cap",
+   "group": "difficulty",
+   "value": 2.1,
+   "unit": "x",
+   "source": "game.js speedMult",
+   "estimated": true
+  },
+  {
+   "name": "right answers per level",
+   "group": "difficulty",
+   "value": 3,
+   "source": "game.js T.AnswersPerLevel",
+   "estimated": true
+  },
+  {
+   "name": "starting lives",
+   "group": "lives",
+   "value": 3,
+   "source": "game.js T.StartLives",
+   "estimated": true
+  },
+  {
+   "name": "max lives",
+   "group": "lives",
+   "value": 5,
+   "source": "game.js T.MaxLives",
+   "estimated": true
+  },
+  {
+   "name": "extra life every",
+   "group": "lives",
+   "value": 5000,
+   "unit": "points",
+   "source": "game.js T.ExtraLifeEvery",
+   "estimated": true
+  },
+  {
+   "name": "respawn delay",
+   "group": "lives",
+   "value": 1.4,
+   "unit": "s",
+   "source": "game.js T.RespawnDelay",
+   "estimated": true
+  },
+  {
+   "name": "crossing timer",
+   "group": "timer",
+   "value": 45,
+   "unit": "s",
+   "source": "game.js respawn",
+   "estimated": true
+  },
+  {
+   "name": "crossing timer level 3+",
+   "group": "timer",
+   "value": 40,
+   "unit": "s",
+   "source": "game.js respawn",
+   "estimated": true
+  },
+  {
+   "name": "crossing timer level 5+",
+   "group": "timer",
+   "value": 35,
+   "unit": "s",
+   "source": "game.js respawn",
+   "estimated": true
+  },
+  {
+   "name": "points per new row",
+   "group": "scoring",
+   "value": 10,
+   "unit": "points",
+   "source": "game.js T.PtsRow",
+   "estimated": true
+  },
+  {
+   "name": "points per chip",
+   "group": "scoring",
+   "value": 50,
+   "unit": "points",
+   "source": "game.js T.PtsOrb",
+   "estimated": true
+  },
+  {
+   "name": "points per right answer",
+   "group": "scoring",
+   "value": 500,
+   "unit": "points",
+   "source": "game.js T.PtsCorrect",
+   "estimated": true
+  },
+  {
+   "name": "streak bonus",
+   "group": "scoring",
+   "value": 100,
+   "unit": "points per streak step",
+   "source": "game.js T.PtsStreak",
+   "estimated": true
+  },
+  {
+   "name": "time bonus",
+   "group": "scoring",
+   "value": 10,
+   "unit": "points per second",
+   "source": "game.js T.PtsPerSecond",
+   "estimated": true
+  },
+  {
+   "name": "level-up bonus",
+   "group": "scoring",
+   "value": 250,
+   "unit": "points x (level-1)",
+   "source": "game.js T.PtsLevel",
+   "estimated": true
+  },
+  {
+   "name": "wrong gate costs a life",
+   "group": "rules",
+   "value": true,
+   "source": "game.js afterFeedback",
+   "estimated": true
+  },
+  {
+   "name": "question count",
+   "group": "questions",
+   "value": 52,
+   "source": "questions.js QUESTIONS",
+   "estimated": true
+  },
+  {
+   "name": "high score table size",
+   "group": "scores",
+   "value": 10,
+   "unit": "entries",
+   "source": "scores.js MAX",
+   "estimated": true
+  },
+  {
+   "name": "name length",
+   "group": "scores",
+   "value": 12,
+   "unit": "characters",
+   "source": "game.js onKey (name entry)",
+   "estimated": true
+  },
+  {
+   "name": "game music tempo",
+   "group": "audio",
+   "value": 124,
+   "unit": "BPM",
+   "source": "synth.js GAME_SONG",
+   "estimated": true
+  },
+  {
+   "name": "menu music tempo",
+   "group": "audio",
+   "value": 100,
+   "unit": "BPM",
+   "source": "synth.js MENU_SONG",
+   "estimated": true
+  },
+  {
+   "name": "music and sound separate",
+   "group": "audio",
+   "value": true,
+   "source": "sound.js setMusic/setSfx",
+   "estimated": true
+  }
+ ]
+}
