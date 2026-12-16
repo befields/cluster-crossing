@@ -19,3 +19,9 @@ The first version was made in Unity 6 and is kept in the unity/ folder for refer
 blocked automated builds, so the game moved to a single HTML file.
 
 No logos or brand artwork are copied; "Red Hat" and product names appear only as quiz subjects.
+
+## Licence
+
+The code, original art, music, sound effects, levels and text in this repository are licensed under the Apache License 2.0 (see `LICENSE`). These are not covered by it and keep their own terms:
+- the Red Hat fonts (SIL Open Font License 1.1, see `FONT-LICENSE-OFL.txt`);
+- three.js in `web/vendor/three/` (MIT License).

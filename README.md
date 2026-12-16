@@ -19,3 +19,7 @@ Arrow keys or WASD to hop, Enter to choose, P or Esc to pause. On touch screens,
 ## For builders
 - Source is in web/ (web/src for the game code). Rebuild index.html with `python3 web/build.py` (needs esbuild).
 - `python3 main.py` opens the game; `--screenshot out.png` and `--self-test out.json` run it in a hidden browser.
+
+## Licence
+
+Apache License 2.0 for the code and original content (see `LICENSE`); the exceptions are listed in `CREDITS.md`. To help, see `CONTRIBUTING.md`.
