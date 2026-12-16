@@ -76,15 +76,16 @@ async function realInput(browser) {
     const xr = (await get(page)).x;
     check(Math.abs(xr - (x0 + 1)) < 0.01, `Arrow Right then D hop two cells right (x ${xl} -> ${xr})`);
 
-    // Hop forward onto the first traffic lane when it is clear (retry if a truck gets there first).
+    // Hop forward onto the first traffic lane, preferably when it looks clear (software rendering
+    // draws few frames a second, so a clear gap can be missed: then hop anyway and retry if hit).
     let forward = false, detail = '';
-    for (let attempt = 0; attempt < 5 && !forward; attempt++) {
+    for (let attempt = 0; attempt < 6 && !forward; attempt++) {
       await page.waitForFunction(() => window.game.state === 'playing', { timeout: 15000, polling: 50 });
-      await page.waitForFunction(() => window.game.roadClearNear(1, window.game.ppos.x, 2.2), { timeout: 30000, polling: 'raf' });
+      await page.waitForFunction(() => window.game.roadClearNear(1, window.game.ppos.x, 2.2), { timeout: 5000, polling: 'raf' }).catch(() => {});
       const before = await get(page);
+      if (before.lives <= 1 && attempt > 0) break; // keep the last life for the pause and music checks
       await page.keyboard.press('ArrowUp');
-      await waitFor(page, () => !window.game.hopping);
-      await sleep(100);
+      await waitFor(page, () => !window.game.hopping || window.game.state !== 'playing');
       const after = await get(page);
       forward = after.row === before.row + 1 && after.score > before.score;
       detail = `row ${before.row} -> ${after.row}, score ${before.score} -> ${after.score}, state ${after.state}`;
