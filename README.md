@@ -102,7 +102,7 @@ python3 main.py --self-test out.json   # play scripted input in a hidden browser
 
 The self-test checks starting a game, moving, the HUD, a right and a wrong answer, audio, the high scores and that no errors were thrown.
 
-CI runs everything on every pull request: the build (and a check that the committed `index.html` matches it), the self-test, the browser tests, CodeQL, a dependency review, `npm audit`, a gitleaks secret scan and an OWASP ZAP scan of the game.
+CI runs everything on every pull request: the build (and a check that the committed `index.html` matches it), the self-test, the browser tests, CodeQL, a dependency review and a gitleaks secret scan. An OWASP ZAP scan of the game runs on pushes to main and weekly.
 
 ## How it's made
 
