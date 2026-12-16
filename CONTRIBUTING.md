@@ -11,7 +11,7 @@ Thanks for helping. Small pull requests are easiest to review: one idea per pull
 
 ## Build and test
 
-Edit `web/src/`, then run `python3 web/build.py` (needs esbuild) to rebuild `index.html`. See "For builders" in the README.
+Edit `web/src/`, then run `npm ci` and `npm run build` to rebuild `index.html`, and commit it with your change. `npm test` runs the browser tests; CI runs them and the security scans on every pull request. See "For builders" in the README.
 
 ## House rules
 

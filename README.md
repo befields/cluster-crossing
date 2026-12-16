@@ -10,6 +10,10 @@
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 [![One HTML file](https://img.shields.io/badge/one-HTML_file-555)](index.html)
 [![Works offline](https://img.shields.io/badge/works-offline-2e7d32)](#-run-it-build-it-test-it)
+[![CI](https://github.com/befields/cluster-crossing/actions/workflows/ci.yml/badge.svg)](https://github.com/befields/cluster-crossing/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/befields/cluster-crossing/actions/workflows/codeql.yml/badge.svg)](https://github.com/befields/cluster-crossing/actions/workflows/codeql.yml)
+[![Security](https://github.com/befields/cluster-crossing/actions/workflows/security.yml/badge.svg)](https://github.com/befields/cluster-crossing/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/befields/cluster-crossing/badge)](https://scorecard.dev/viewer/?uri=github.com/befields/cluster-crossing)
 
 ### [▶ Play now](https://befields.github.io/arcade-remix/#play=cluster-crossing)
 
@@ -83,17 +87,22 @@ The Red Hat Arcade Remix has a Red Hat edition and a general edition. Cluster Cr
 
 **For builders:**
 
-- Source is in `web/` (`web/src` for the game code). Rebuild `index.html` with `python3 web/build.py` (needs esbuild; pass its path as the first argument if it isn't on your `PATH`).
+- Source is in `web/` (`web/src` for the game code). `npm ci` installs the pinned esbuild, then `npm run build` rebuilds `index.html` (or run `python3 web/build.py` with esbuild on your `PATH`, or pass its path as the first argument).
 - `python3 main.py` opens the game; `--screenshot out.png` and `--self-test out.json` run it in a hidden browser.
+- `npm test` plays the game in headless Chrome: it checks that the page loads with no errors and no network requests, that real key presses drive the menu, hop the robot, pause and switch the music, that every self-test step passes, and that the 3D board renders. Set `CHROME_PATH` if Chrome isn't at `/usr/bin/google-chrome`.
 
 ```bash
-python3 web/build.py                   # rebuild index.html from web/src
+npm ci                                 # install esbuild and the browser test tools
+npm run build                          # rebuild index.html from web/src
+npm test                               # browser tests in headless Chrome
 python3 main.py                        # open the game in your browser
 python3 main.py --screenshot out.png   # draw ~120 frames in a hidden browser, save a PNG
 python3 main.py --self-test out.json   # play scripted input in a hidden browser, save results
 ```
 
 The self-test checks starting a game, moving, the HUD, a right and a wrong answer, audio, the high scores and that no errors were thrown.
+
+CI runs everything on every pull request: the build (and a check that the committed `index.html` matches it), the self-test, the browser tests, CodeQL, a dependency review, `npm audit`, a gitleaks secret scan and an OWASP ZAP scan of the game.
 
 ## How it's made
 
@@ -106,6 +115,8 @@ The first version was made in Unity 6 and is kept in the `unity/` folder for ref
 | `index.html` | The built game: one self-contained file |
 | `web/src/` | Game code: `game.js` (rules and board), `art.js` (3D models), `ui.js`, `questions.js`, `scores.js`, `sound.js` and `synth.js`, `selftest.js`, `main.js` |
 | `web/template.html`, `web/build.py` | The page template and the build script that makes `index.html` |
+| `package.json`, `tests/browser.cjs` | The pinned build and test tools, and the headless browser tests |
+| `.github/workflows/` | CI, CodeQL, security scans and OpenSSF Scorecard |
 | `web/fonts/` | Red Hat Display, Text and Mono, unmodified |
 | `web/vendor/three/` | three.js r187 and its MIT licence |
 | `main.py` | Opens the game, or runs the headless screenshot and self-test |
