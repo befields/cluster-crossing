@@ -5,7 +5,8 @@
   "license": "Apache-2.0",
   "scripts": {
     "build": "python3 web/build.py",
-    "test": "node tests/browser.cjs",
+    "test": "node tests/browser.cjs && node tests/learning.cjs",
+    "test:learning": "node tests/learning.cjs",
     "selftest": "python3 main.py --self-test shots/selftest.json"
   },
   "devDependencies": {

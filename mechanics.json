@@ -386,17 +386,97 @@
    "estimated": true
   },
   {
-   "name": "right answers per level",
-   "group": "difficulty",
+   "name": "round length",
+   "group": "round",
+   "value": 10,
+   "unit": "questions",
+   "source": "game.js MODES.play.slots",
+   "estimated": true
+  },
+  {
+   "name": "round levels (play)",
+   "group": "round",
+   "value": "3 + 4 + 3",
+   "unit": "questions per level",
+   "source": "game.js MODES.play.slots",
+   "estimated": true
+  },
+  {
+   "name": "quick five round length",
+   "group": "round",
+   "value": 5,
+   "unit": "questions",
+   "source": "game.js MODES.quick.slots",
+   "estimated": true
+  },
+  {
+   "name": "quick five lives",
+   "group": "round",
+   "value": 5,
+   "source": "game.js MODES.quick.lives",
+   "estimated": true
+  },
+  {
+   "name": "quick five traffic speed",
+   "group": "round",
+   "value": 0.8,
+   "unit": "x",
+   "source": "game.js MODES.quick.speed",
+   "estimated": true
+  },
+  {
+   "name": "quick five extra time",
+   "group": "round",
+   "value": 10,
+   "unit": "s",
+   "source": "game.js MODES.quick.extraTime",
+   "estimated": true
+  },
+  {
+   "name": "pass mark (right first time)",
+   "group": "round",
+   "value": 0.7,
+   "unit": "share of round",
+   "source": "game.js T.PassShare",
+   "estimated": true
+  },
+  {
+   "name": "missed question comes back after",
+   "group": "round",
+   "value": 2,
+   "unit": "new questions",
+   "source": "game.js T.ComebackGap",
+   "estimated": true
+  },
+  {
+   "name": "right-answer card hold",
+   "group": "round",
    "value": 3,
-   "source": "game.js T.AnswersPerLevel",
+   "unit": "s",
+   "source": "game.js T.RightHold",
+   "estimated": true
+  },
+  {
+   "name": "wrong-answer card: earliest dismiss",
+   "group": "round",
+   "value": 1.5,
+   "unit": "s (then held until Enter or tap)",
+   "source": "game.js T.WrongMinHold",
+   "estimated": true
+  },
+  {
+   "name": "level card auto-continue",
+   "group": "round",
+   "value": 9,
+   "unit": "s",
+   "source": "game.js T.CardAuto",
    "estimated": true
   },
   {
    "name": "starting lives",
    "group": "lives",
    "value": 3,
-   "source": "game.js T.StartLives",
+   "source": "game.js MODES.play.lives",
    "estimated": true
   },
   {
@@ -434,14 +514,6 @@
    "name": "crossing timer level 3+",
    "group": "timer",
    "value": 40,
-   "unit": "s",
-   "source": "game.js respawn",
-   "estimated": true
-  },
-  {
-   "name": "crossing timer level 5+",
-   "group": "timer",
-   "value": 35,
    "unit": "s",
    "source": "game.js respawn",
    "estimated": true
@@ -491,21 +563,28 @@
    "group": "scoring",
    "value": 250,
    "unit": "points x (level-1)",
-   "source": "game.js T.PtsLevel",
+   "source": "game.js T.PtsLevel (on reaching levels 2 and 3)",
    "estimated": true
   },
   {
    "name": "wrong gate costs a life",
    "group": "rules",
-   "value": true,
-   "source": "game.js afterFeedback",
+   "value": false,
+   "source": "game.js enterGate",
+   "estimated": true
+  },
+  {
+   "name": "points for a right second try",
+   "group": "scoring",
+   "value": 250,
+   "source": "game.js T.PtsSecondTry",
    "estimated": true
   },
   {
    "name": "question count",
    "group": "questions",
-   "value": 52,
-   "source": "questions.js QUESTIONS",
+   "value": 45,
+   "source": "questions.js QUESTIONS (three levels, first-look and harder tiers)",
    "estimated": true
   },
   {

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as Art from './art.js';
 import * as Scores from './scores.js';
-import { QUESTIONS } from './questions.js';
+import { QUESTIONS, LEVELS } from './questions.js';
 
 // ---------------- tuning (see MECHANICS.md)
 export const T = {
@@ -10,8 +10,15 @@ export const T = {
   HopTime: 0.14, HopHeight: 0.45,
   StartLives: 3, MaxLives: 5, ExtraLifeEvery: 5000,
   PtsRow: 10, PtsOrb: 50, PtsCorrect: 500, PtsStreak: 100, PtsPerSecond: 10, PtsLevel: 250,
-  AnswersPerLevel: 3, RespawnDelay: 1.4,
+  PtsSecondTry: 250, RespawnDelay: 1.4,
+  ComebackGap: 2, PassShare: 0.7, RightHold: 3, WrongMinHold: 1.5, CardAuto: 9,
 };
+// A round: which level each new question comes from. Missed questions come back on top of these.
+export const MODES = {
+  play: { name: 'PLAY', slots: [1, 1, 1, 2, 2, 2, 2, 3, 3, 3], lives: 3, speed: 1, extraTime: 0 },
+  quick: { name: 'QUICK FIVE', slots: [1, 1, 2, 2, 3], lives: 5, speed: 0.8, extraTime: 10 },
+};
+const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const GATE_X = [-6, -2, 2, 6];
 const LETTERS = ['A', 'B', 'C', 'D'];
 const GATE_COL = [[1, 0.25, 0.3], [0.2, 0.85, 1], [1, 0.8, 0.15], [0.35, 1, 0.45]];
@@ -27,7 +34,7 @@ function laneDefs(lvl) {
     { row: 2, kind: 'road', mk: 'bug', speed: 1.9, dir: -1, count: 4, len: 0.8 },
     { row: 3, kind: 'road', mk: 'truck', speed: 2.3, dir: 1, count: 3, len: 1.8 },
     { row: 4, kind: 'road', mk: 'bug', speed: 1.4, dir: -1, count: lvl >= 3 ? 6 : 5, len: 0.8 },
-    { row: 5, kind: 'road', mk: 'bug', speed: 3.4, dir: 1, count: lvl >= 4 ? 3 : 2, len: 0.8 },
+    { row: 5, kind: 'road', mk: 'bug', speed: 3.4, dir: 1, count: lvl >= 3 ? 3 : 2, len: 0.8 },
     { row: 7, kind: 'stream', mk: 'container', speed: 1.2, dir: 1, count: 3, len: 3 },
     { row: 8, kind: 'stream', mk: 'pod', speed: 1.7, dir: -1, count: 4, len: 3 },
     { row: 9, kind: 'stream', mk: 'container', speed: 2.1, dir: 1, count: 3, len: 4 },
@@ -36,8 +43,8 @@ function laneDefs(lvl) {
   ];
 }
 
-const TITLE_ITEMS = ['PLAY', 'HOW TO PLAY', 'HIGH SCORES', 'MUSIC', 'SOUND FX'];
-const PAUSE_ITEMS = ['RESUME', 'MUSIC', 'SOUND FX', 'QUIT TO TITLE'];
+const TITLE_ITEMS = ['PLAY  ·  10 QUESTIONS', 'QUICK FIVE', 'HOW TO PLAY', 'HIGH SCORES', 'MUSIC', 'SOUND FX'];
+const PAUSE_ITEMS = ['RESUME', 'HOW TO PLAY', 'MUSIC', 'SOUND FX', 'END ROUND'];
 
 export class Game {
   constructor(renderer, scene, camera, sound, ui) {
@@ -47,7 +54,8 @@ export class Game {
     this.time = 0;
     this.score = 0; this.lives = 0; this.level = 1; this.correctTotal = 0; this.asked = 0; this.streak = 0; this.bestStreak = 0;
     this.timer = 45; this.timerMax = 45; this.furthestRow = 0;
-    this.current = null; this.deck = []; this.deckPos = 0;
+    this.current = null; this.mode = MODES.play; this.modeKey = 'play'; this.slotPos = 0; this.used = new Set(); this.comebacks = []; this.log = []; this.endKind = '';
+    this.reduced = REDUCED; this.howtoFrom = 'title';
     this.ppos = new THREE.Vector3(); this.hopFrom = new THREE.Vector3(); this.hopTo = new THREE.Vector3(); this.hopT = -1;
     this.heroYaw = 0; this.heroYawTarget = 0; this.riding = null; this.queued = null; this.pendingGate = -1; this.maxHopY = 0;
     this.bumpT = 0; this.shake = 0; this.levelBanner = 0; this.tickAcc = 0;
@@ -131,7 +139,7 @@ export class Game {
     });
   }
 
-  get speedMult() { return Math.min(1 + 0.07 * this.correctTotal, 2.1); }
+  get speedMult() { return Math.min(1 + 0.07 * this.correctTotal, 2.1) * this.mode.speed; }
 
   buildLanes(lvl) {
     while (this.movers.children.length) this.movers.remove(this.movers.children[0]);
@@ -239,32 +247,67 @@ export class Game {
   onMover(m, x) { return Math.abs(x - m.x) <= m.len / 2 + 0.12 && m.depth < 0.5; }
 
   // ------------------------------------------------------------ run control
-  startGame() {
-    this.score = 0; this.lives = T.StartLives; this.level = 1; this.correctTotal = 0; this.asked = 0; this.streak = 0; this.bestStreak = 0;
+  startGame(mode = this.modeKey || 'play') {
+    this.modeKey = MODES[mode] ? mode : 'play'; this.mode = MODES[this.modeKey];
+    this.score = 0; this.lives = this.mode.lives; this.level = 1; this.correctTotal = 0; this.asked = 0; this.streak = 0; this.bestStreak = 0;
     this.nextLifeAt = T.ExtraLifeEvery;
-    this.deck = shuffle(QUESTIONS.slice()); this.deckPos = 0;
+    this.slotPos = 0; this.used = new Set(); this.comebacks = []; this.log = []; this.endKind = ''; this.lastRight = false;
     this.buildLanes(1);
     this.nextQuestion();
     this.respawn();
-    this.setState('playing');
+    this.setState('levelcard');
     this.sound.track('game');
     this.sound.play('start');
-    this.levelBanner = 2.2;
   }
 
+  // Picks the next question: a missed one whose turn has come back, else a new one from the round's
+  // next level. The first question of a level is a first-look one; after a right answer a harder one.
+  // Returns false when the round has no questions left.
   nextQuestion() {
-    if (this.deckPos >= this.deck.length) { this.deck = shuffle(QUESTIONS.slice()); this.deckPos = 0; }
-    const q = this.deck[this.deckPos++];
+    const roundDone = this.slotPos >= this.mode.slots.length;
+    let ci = this.comebacks.findIndex((c) => c.due <= this.slotPos);
+    if (ci < 0 && roundDone && this.comebacks.length) ci = 0;
+    let q, second = false;
+    if (ci >= 0) {
+      q = this.comebacks.splice(ci, 1)[0].q; second = true;
+    } else if (!roundDone) {
+      const lvl = this.mode.slots[this.slotPos];
+      const firstOfLevel = this.slotPos === 0 || this.mode.slots[this.slotPos - 1] !== lvl;
+      const tier = !firstOfLevel && this.lastRight ? 2 : 1;
+      const pool = (t) => QUESTIONS.filter((x) => x.level === lvl && x.tier === t && !this.used.has(x.id));
+      const cands = pool(tier).length ? pool(tier) : pool(3 - tier);
+      q = cands[Math.floor(Math.random() * cands.length)];
+      this.used.add(q.id);
+      this.slotPos++;
+      if (lvl > this.level) { this.level = lvl; this.levelChanged = true; }
+    } else return false;
     const order = shuffle([0, 1, 2, 3]);
-    this.current = { q, answers: order.map((i) => q.answers[i]), correct: order.indexOf(0) };
+    this.current = { q, answers: order.map((i) => q.answers[i]), correct: order.indexOf(0), second };
     this.asked++;
     this.spawnOrbs();
     this.ui.questionDirty = true;
+    return true;
+  }
+
+  // Everything the end screen needs: first-try score, the pass mark and every miss.
+  roundSummary() {
+    const size = this.mode.slots.length;
+    const firstRight = this.log.filter((e) => !e.second && e.right).length;
+    const misses = [];
+    for (const e of this.log) if (!e.second && !e.right) {
+      const again = this.log.find((x) => x.second && x.q === e.q);
+      misses.push({ q: e.q, pick: e.pick, again: again ? (again.right ? 'right' : 'wrong') : 'not reached' });
+    }
+    const passMark = Math.ceil(T.PassShare * size);
+    const cleared = this.endKind === 'clear' && firstRight >= passMark;
+    const levels = [];
+    for (let l = 1; l <= this.level; l++) levels.push(l);
+    return { size, firstRight, passMark, cleared, misses, levels, newAsked: this.slotPos };
   }
 
   respawn() {
     this.ppos.set(0, 0, 0); this.hopT = -1; this.riding = null; this.queued = null; this.pendingGate = -1; this.furthestRow = 0;
-    this.timerMax = this.level >= 5 ? 35 : this.level >= 3 ? 40 : 45;
+    this.timerMax = (this.level >= 3 ? 40 : 45) + this.mode.extraTime;
     this.timer = this.timerMax;
     this.heroYawTarget = 0;
     this.hero.visible = true;
@@ -303,17 +346,33 @@ export class Game {
       case 'paused':
         if (k === 'Escape' || k === 'p' || k === 'P') return this.pauseAction(0);
         return this.menuKey(dir, confirm, PAUSE_ITEMS.length, (i) => this.pauseAction(i));
-      case 'howto': if (confirm || k === 'Escape') { this.sound.play('select'); this.setState('title'); } return;
+      case 'howto': if (confirm || k === 'Escape') { this.sound.play('select'); this.setState(this.howtoFrom); } return;
+      case 'levelcard': if (confirm) this.confirmStep(); return;
+      case 'review':
+        if (dir && dir[1] !== 0) { this.ui.scrollReview(-dir[1]); return; }
+        if (confirm || k === 'Escape') this.confirmStep();
+        return;
       case 'playing':
         if (k === 'Escape' || k === 'p' || k === 'P') { this.sound.play('select'); this.setState('paused'); return; }
         if (dir && !e.repeat) this.pressDir(dir);
         return;
-      case 'feedback': if (confirm && this.stateT > 1) this.afterFeedback(); return;
+      case 'feedback': if (confirm) this.confirmStep(); return;
       case 'scores': return this.scoresKey(e, confirm);
     }
   }
 
+  // Enter, Space or a tap on the card: move on from a level card, a why card or the end screen.
+  confirmStep() {
+    if (this.state === 'levelcard' && this.stateT > 0.8) { this.sound.play('select'); this.setState('playing'); }
+    else if (this.state === 'feedback' && this.stateT > (this.lastCorrect ? 0.6 : T.WrongMinHold)) this.afterFeedback();
+    else if (this.state === 'review' && this.stateT > 1) {
+      this.sound.play('select');
+      if (this.endKind === 'quit') this.toTitle(); else this.gameOver();
+    }
+  }
+
   onPointer(e) {
+    if (this.state === 'levelcard' || this.state === 'feedback') return this.confirmStep();
     if (this.state !== 'playing') return;
     const rect = this.renderer.domElement.getBoundingClientRect();
     const p = this.hero.position.clone(); p.y += 0.4; p.project(this.camera);
@@ -333,19 +392,21 @@ export class Game {
 
   titleAction(i) {
     this.sound.play('select');
-    if (i === 0) this.startGame();
-    else if (i === 1) this.setState('howto');
-    else if (i === 2) { this.lastRank = -1; this.fromGame = false; this.setState('scores'); }
-    else if (i === 3) { this.sound.toggleMusic(); this.ui.screenDirty = true; }
-    else if (i === 4) { this.sound.toggleSfx(); this.ui.screenDirty = true; }
+    if (i === 0) this.startGame('play');
+    else if (i === 1) this.startGame('quick');
+    else if (i === 2) { this.howtoFrom = 'title'; this.setState('howto'); }
+    else if (i === 3) { this.lastRank = -1; this.fromGame = false; this.setState('scores'); }
+    else if (i === 4) { this.sound.toggleMusic(); this.ui.screenDirty = true; }
+    else if (i === 5) { this.sound.toggleSfx(); this.ui.screenDirty = true; }
   }
 
   pauseAction(i) {
     this.sound.play('select');
     if (i === 0) { this.state = 'playing'; this.ui.screenDirty = true; }
-    else if (i === 1) { this.sound.toggleMusic(); this.ui.screenDirty = true; }
-    else if (i === 2) { this.sound.toggleSfx(); this.ui.screenDirty = true; }
-    else if (i === 3) this.toTitle();
+    else if (i === 1) { this.howtoFrom = 'paused'; this.setState('howto'); }
+    else if (i === 2) { this.sound.toggleMusic(); this.ui.screenDirty = true; }
+    else if (i === 3) { this.sound.toggleSfx(); this.ui.screenDirty = true; }
+    else if (i === 4) this.endRound('quit');
   }
 
   toTitle() {
@@ -383,7 +444,7 @@ export class Game {
       if (e.key === 'y' || e.key === 'Y') { Scores.clear(); this.exportMsg = 'High score table cleared.'; }
       this.confirmClear = false; this.ui.screenDirty = true; return;
     }
-    if (confirm) { this.exportMsg = ''; this.startGame(); }
+    if (confirm) { this.exportMsg = ''; this.startGame(this.modeKey); }
     else if (e.key === 'Escape') { this.exportMsg = ''; this.toTitle(); }
     else if (e.key === 'e' || e.key === 'E') { this.exportMsg = 'Downloaded ' + Scores.download() + ' (upload it to the scores website later).'; this.sound.play('select'); this.ui.screenDirty = true; }
     else if (e.key === 'Backspace' && e.ctrlKey && e.shiftKey) { this.confirmClear = true; this.ui.screenDirty = true; }
@@ -401,10 +462,11 @@ export class Game {
     if (this.state === 'title') { this.ppos.set(0, 0, 0); this.heroYawTarget = Math.sin(this.time * 0.8) * 40; }
     else if (this.state === 'playing') this.updatePlaying(dt);
     else if (this.state === 'dying' && this.stateT > T.RespawnDelay) this.afterLifeLost();
-    else if (this.state === 'feedback' && this.stateT > (this.lastCorrect ? 2.6 : 5.5)) this.afterFeedback();
+    // A right answer moves on by itself; a wrong one holds its why card until the player moves on.
+    else if (this.state === 'feedback' && this.lastCorrect && this.stateT > T.RightHold) this.afterFeedback();
+    else if (this.state === 'levelcard' && this.stateT > T.CardAuto) this.confirmStep();
     this.animateHero(dt);
     this.updateCamera(dt);
-    if (this.levelBanner > 0) this.levelBanner -= dt;
     this.popups = this.popups.filter((p) => (p.t += dt) < 1.2);
     this.render();
   }
@@ -507,12 +569,15 @@ export class Game {
   enterGate(g) {
     this.lastGate = g;
     this.lastCorrect = g === this.current.correct;
+    this.lastRight = this.lastCorrect;
+    this.log.push({ q: this.current.q, pick: this.current.answers[g], right: this.lastCorrect, second: this.current.second });
     this.setState('feedback');
     this.queued = null;
     const gp = new THREE.Vector3(GATE_X[g], 1, Z(T.GoalRow));
     if (this.lastCorrect) {
       this.correctTotal++; this.streak++; this.bestStreak = Math.max(this.bestStreak, this.streak);
-      const pts = T.PtsCorrect + T.PtsStreak * Math.min(this.streak - 1, 5) + Math.ceil(this.timer) * T.PtsPerSecond;
+      const pts = this.current.second ? T.PtsSecondTry
+        : T.PtsCorrect + T.PtsStreak * Math.min(this.streak - 1, 5) + Math.ceil(this.timer) * T.PtsPerSecond;
       this.lastAward = pts;
       this.addScore(pts, gp);
       this.burst(gp, [0.3, 1, 0.5], 40);
@@ -522,29 +587,37 @@ export class Game {
       this.streak = 0; this.lastAward = 0;
       this.burst(gp, [1, 0.2, 0.2], 30);
       this.sound.play('wrong');
-      this.shake = 0.35;
+      if (!this.reduced) this.shake = 0.35;
+      if (!this.current.second) this.comebacks.push({ q: this.current.q, due: this.slotPos + T.ComebackGap });
     }
   }
 
   afterFeedback() {
-    if (this.lastCorrect) {
-      const nl = 1 + Math.floor(this.correctTotal / T.AnswersPerLevel);
-      if (nl > this.level) {
-        this.level = nl; this.addScore(T.PtsLevel * (this.level - 1));
-        this.levelBanner = 2.5; this.sound.play('levelup'); this.buildLanes(this.level);
-      }
-    } else {
-      this.lives--;
-      if (this.lives <= 0) return this.gameOver();
-    }
-    this.nextQuestion(); this.respawn(); this.setState('playing');
+    this.levelChanged = false;
+    if (!this.nextQuestion()) return this.endRound('clear');
+    this.respawn();
+    if (this.levelChanged) {
+      this.addScore(T.PtsLevel * (this.level - 1));
+      this.sound.play('levelup'); this.buildLanes(this.level);
+      this.setState('levelcard');
+    } else this.setState('playing');
+  }
+
+  // The end of a round, won, lost or quit: the teaching end screen comes first.
+  endRound(kind) {
+    this.endKind = kind;
+    this.queued = null;
+    this.setState('review');
+    this.sound.play(kind === 'clear' ? 'levelup' : 'gameover');
+    this.hero.visible = false;
   }
 
   die(why, sfx = 'hit') {
     if (this.state !== 'playing') return;
     this.deathReason = why;
     this.setState('dying');
-    this.shake = 0.4; this.streak = 0;
+    if (!this.reduced) this.shake = 0.4;
+    this.streak = 0;
     this.sound.play(sfx);
     const p = this.hero.position.clone(); p.y += 0.4;
     this.burst(p, sfx === 'splash' ? [0.2, 0.8, 1] : [1, 0.3, 0.2], 30);
@@ -553,7 +626,7 @@ export class Game {
 
   afterLifeLost() {
     this.lives--;
-    if (this.lives <= 0) return this.gameOver();
+    if (this.lives <= 0) return this.endRound('lost');
     this.respawn(); this.setState('playing');
   }
 
@@ -561,7 +634,7 @@ export class Game {
     try { this.nameEntry = localStorage.getItem('cc.lastName') || ''; } catch { this.nameEntry = ''; }
     this.lastRank = -1;
     this.setState('name');
-    this.sound.play('gameover'); this.sound.track('menu');
+    this.sound.track('menu');
     this.hero.visible = false;
   }
 
@@ -588,8 +661,8 @@ export class Game {
   }
 
   camTarget() {
-    if (this.state === 'title' || this.state === 'howto' || (this.state === 'scores' && !this.fromGame)) {
-      const a = this.time * 0.12;
+    if (this.state === 'title' || (this.state === 'howto' && this.howtoFrom === 'title') || (this.state === 'scores' && !this.fromGame)) {
+      const a = this.reduced ? 0.4 : this.time * 0.12;
       return [new THREE.Vector3(Math.sin(a) * 4, 11.5, 5.5), new THREE.Vector3(0, 0, -6)];
     }
     return [new THREE.Vector3(0, 12.4, 6.3), new THREE.Vector3(0, 0, -6.3)];
@@ -666,4 +739,4 @@ export class Game {
   }
 }
 
-export { GATE_X, LETTERS, GATE_COL, TITLE_ITEMS, PAUSE_ITEMS, esc, css };
+export { GATE_X, LETTERS, GATE_COL, TITLE_ITEMS, PAUSE_ITEMS, LEVELS, QUESTIONS, esc, css };

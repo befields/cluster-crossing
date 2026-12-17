@@ -1,6 +1,6 @@
 // Headless browser tests for the built game (index.html, the only edition):
 //  1. normal play: loads with no page errors and no network requests, and real key presses
-//     drive the menu, hop the robot left, right and forward, pause and toggle music;
+//     drive the menu, dismiss the level card, hop the robot left, right and forward, pause and toggle music;
 //  2. ?selftest=1: every step of the game's built-in self-test passes;
 //  3. ?shot=1&play: the 3D board renders (the canvas is not blank) in the playing state.
 // WebGL runs on SwiftShader (software rendering), so no GPU is needed.
@@ -65,7 +65,11 @@ async function realInput(browser) {
     check(s.menuSel === 0, `Arrow Up moves it back to PLAY (menuSel ${s.menuSel})`);
     await press(page, 'Enter', 800);
     s = await get(page);
-    if (!check(s.state === 'playing' && s.lives > 0, `Enter on PLAY starts a game (state ${s.state}, lives ${s.lives})`)) return await finish('real input', t, fails);
+    check(s.state === 'levelcard', `Enter on PLAY opens the level 1 card with its goals (state ${s.state})`);
+    await waitFor(page, () => window.game.stateT > 0.9);
+    await press(page, 'Enter', 400);
+    s = await get(page);
+    if (!check(s.state === 'playing' && s.lives > 0, `Enter on the level card starts play (state ${s.state}, lives ${s.lives})`)) return await finish('real input', t, fails);
 
     const x0 = s.x;
     await press(page, 'ArrowLeft');
