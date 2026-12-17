@@ -7,8 +7,9 @@ Read `CONTRIBUTING.md` too; everything there applies. If the two ever disagree, 
 ## Project
 
 - Source: `web/src/`.
-- `index.html` is built by `npm run build`. Rebuild it and commit it with your change.
+- `index.html` is built by `npm run build`. Rebuild it and commit it with your change; never edit it by hand.
 - `unity/` is the earlier Unity version, kept for reference only.
+- How the game is made and what each test checks: `docs/development.md`.
 
 ```bash
 npm ci
