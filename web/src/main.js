@@ -4,7 +4,7 @@ import { EffectComposer } from '../vendor/three/examples/jsm/postprocessing/Effe
 import { RenderPass } from '../vendor/three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from '../vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from '../vendor/three/examples/jsm/postprocessing/OutputPass.js';
-import { Game } from './game.js';
+import { Game, QUESTIONS, LEVELS, MODES, T } from './game.js';
 import { UI } from './ui.js';
 import { Sound } from './sound.js';
 import { runSelfTest } from './selftest.js';
@@ -65,13 +65,15 @@ ui.onAct = (act, i) => {
   if (act === 'title') game.titleAction(i);
   else if (act === 'pause') game.pauseAction(i);
   else if (act === 'save') game.submitName();
-  else if (act === 'back') { sound.play('select'); game.setState('title'); }
+  else if (act === 'back') { sound.play('select'); game.setState(game.howtoFrom); }
+  else if (act === 'continue') game.confirmStep();
 };
 document.getElementById('ui').addEventListener('click', (e) => {
   if (game.state === 'scores' && game.stateT > 0.3 && !e.target.closest('[data-act]')) game.toTitle();
 });
 game.snapCamera();
 window.game = game;
+window.CC = { QUESTIONS, LEVELS, MODES, T }; // read by the tests
 
 let last = performance.now();
 if (params.has('selftest') || params.has('shot')) {
@@ -97,5 +99,5 @@ if (params.has('selftest') || params.has('shot')) {
   requestAnimationFrame(frame);
 }
 
-if (params.has('play')) game.startGame();
+if (params.has('play')) { game.startGame('play'); game.setState('playing'); } // screenshots skip the level card
 if (params.has('selftest')) runSelfTest(game, sound);

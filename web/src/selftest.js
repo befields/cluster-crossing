@@ -14,9 +14,12 @@ export async function runSelfTest(game, sound) {
   Scores.useKey('cc.selftest');
   try {
     await wait(game, 0.5);
-    game.startGame();
-    await wait(game, 0.5);
-    add('start', game.state === 'playing' && game.lives === T.StartLives && game.current, `state ${game.state}, lives ${game.lives}, question: ${game.current ? game.current.q.text : 'none'}`);
+    game.startGame('play');
+    await wait(game, 1.0);
+    const card = game.state === 'levelcard' && document.querySelector('.card .goals') !== null;
+    game.confirmStep();
+    await wait(game, 0.3);
+    add('start', card && game.state === 'playing' && game.lives === T.StartLives && game.current, `level card with goals ${card}, then state ${game.state}, lives ${game.lives}, question: ${game.current ? game.current.q.text : 'none'}`);
 
     const x0 = game.ppos.x;
     game.inject([-1, 0]); await wait(game, 0.3);
@@ -50,15 +53,20 @@ export async function runSelfTest(game, sound) {
     const q0 = game.current.q.text, sc0 = game.score, c0 = game.correctTotal;
     game.enterGate(game.current.correct);
     const fb = game.state === 'feedback' && game.lastCorrect;
-    await wait(game, 3.0);
+    await wait(game, T.RightHold + 0.5);
     add('answer', fb && game.correctTotal === c0 + 1 && game.score >= sc0 + T.PtsCorrect && game.state === 'playing' && game.current.q.text !== q0,
       `right gate: correct ${c0} -> ${game.correctTotal}, score ${sc0} -> ${game.score}, next question: ${game.current.q.text}`);
 
-    const l0 = game.lives, wrong = (game.current.correct + 1) % 4;
+    const l0 = game.lives, wrong = (game.current.correct + 1) % 4, missed = game.current.q;
     game.enterGate(wrong);
     const showed = game.state === 'feedback' && !game.lastCorrect;
     await wait(game, 6.0);
-    add('wrong-answer', showed && game.lives === l0 - 1, `wrong gate ${LETTERS[wrong]}: right answer shown ${showed}, lives ${l0} -> ${game.lives}`);
+    const held = game.state === 'feedback';
+    game.confirmStep();
+    await wait(game, 0.3);
+    const queued = game.comebacks.some((c) => c.q === missed);
+    add('wrong-answer', showed && held && game.lives === l0 && queued && game.state === 'playing',
+      `wrong gate ${LETTERS[wrong]}: why card shown ${showed}, still held after 6 s ${held}, lives ${l0} -> ${game.lives}, comes back later ${queued}`);
 
     const m0 = sound.musicOn, f0 = sound.sfxOn;
     sound.setMusic(false); sound.setSfx(true); const i1 = !sound.musicOn && sound.sfxOn;

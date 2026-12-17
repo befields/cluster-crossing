@@ -1,575 +1,212 @@
-// 52 multiple-choice questions; answers[0] is the right one (shuffled when asked).
+// The beginner tier of the arcade quiz. answers[0] is the right one (shuffled when asked).
+// level: 1 Linux and RHEL · 2 Containers and Kubernetes · 3 Ansible and open source.
+// tier: 1 = first look, 2 = harder (asked after a right answer). Every wrong answer is something a
+// beginner might really pick. Every `why` says why it matters; `more` is where to read further.
+// Sources for every line: docs/facts.md. Products, upstreams and tool output are Pod Hopper's job.
+
+export const LEVELS = [
+  null,
+  {
+    name: 'LINUX AND RHEL',
+    goals: ['Install software and run a service on RHEL', 'Find logs, text and permissions from the command line'],
+    canNow: 'install software, start a service at boot and find its logs on RHEL.',
+  },
+  {
+    name: 'CONTAINERS AND KUBERNETES',
+    goals: ['Tell an image from a container, and a pod from a Deployment', 'Say where passwords, settings and data belong in a cluster'],
+    canNow: 'tell an image from a container and say where passwords and data belong in Kubernetes.',
+  },
+  {
+    name: 'ANSIBLE AND OPEN SOURCE',
+    goals: ['Explain how Ansible reaches hosts, and what a playbook, inventory and role are', 'Say what makes software open source and why fixes go upstream'],
+    canNow: 'explain how Ansible manages hosts without an agent, and what an open source licence allows.',
+  },
+];
+
 export const QUESTIONS = [
- {
-  "topic": "RHEL",
-  "text": "Which command installs a package on RHEL 9?",
-  "answers": [
-   "dnf install",
-   "apt install",
-   "brew install",
-   "pkg add"
-  ],
-  "why": "RHEL uses DNF to install and update RPM packages: dnf install <name>."
- },
- {
-  "topic": "RHEL",
-  "text": "Which tool starts, stops and enables services?",
-  "answers": [
-   "systemctl",
-   "launchctl",
-   "taskmgr",
-   "servicectl"
-  ],
-  "why": "systemd services are managed with systemctl (start, stop, enable, status)."
- },
- {
-  "topic": "RHEL",
-  "text": "Which command shows the current SELinux mode?",
-  "answers": [
-   "getenforce",
-   "uname -a",
-   "df -h",
-   "lsblk"
-  ],
-  "why": "getenforce prints Enforcing, Permissive or Disabled."
- },
- {
-  "topic": "RHEL",
-  "text": "What does SELinux add to Linux?",
-  "answers": [
-   "Mandatory access control",
-   "Disk quotas",
-   "Faster boot",
-   "A new desktop"
-  ],
-  "why": "SELinux labels processes and files and enforces mandatory access control policies."
- },
- {
-  "topic": "RHEL",
-  "text": "RHEL software packages use which format?",
-  "answers": [
-   "RPM",
-   ".deb",
-   "MSI",
-   "DMG"
-  ],
-  "why": "RHEL packages are RPMs, installed and resolved by DNF."
- },
- {
-  "topic": "RHEL",
-  "text": "Which command reads the systemd journal logs?",
-  "answers": [
-   "journalctl",
-   "logcat",
-   "eventvwr",
-   "tail -journal"
-  ],
-  "why": "journalctl queries logs collected by systemd-journald."
- },
- {
-  "topic": "RHEL",
-  "text": "Which browser-based tool manages RHEL servers?",
-  "answers": [
-   "Cockpit",
-   "Kibana",
-   "Jenkins",
-   "Grafana"
-  ],
-  "why": "The RHEL web console is based on Cockpit."
- },
- {
-  "topic": "RHEL",
-  "text": "Which community distro is the upstream of RHEL?",
-  "answers": [
-   "Fedora",
-   "Ubuntu",
-   "Arch Linux",
-   "Gentoo"
-  ],
-  "why": "Innovation flows Fedora -> CentOS Stream -> RHEL."
- },
- {
-  "topic": "RHEL",
-  "text": "Which command-line tool configures firewalld?",
-  "answers": [
-   "firewall-cmd",
-   "netsh",
-   "fwctl",
-   "ipconfig"
-  ],
-  "why": "firewall-cmd adds services, ports and zones to firewalld."
- },
- {
-  "topic": "RHEL",
-  "text": "Kickstart files are used to...",
-  "answers": [
-   "Automate RHEL installs",
-   "Speed up the CPU",
-   "Encrypt email",
-   "Start containers"
-  ],
-  "why": "A Kickstart file answers the installer's questions so installs run unattended."
- },
- {
-  "topic": "RHEL",
-  "text": "Red Hat Insights helps you...",
-  "answers": [
-   "Spot risks proactively",
-   "Write Python code",
-   "Design logos",
-   "Host websites"
-  ],
-  "why": "Insights analyzes systems and flags security, performance and stability risks."
- },
- {
-  "topic": "RHEL",
-  "text": "Which tool patches and manages many RHEL hosts?",
-  "answers": [
-   "Red Hat Satellite",
-   "Red Hat Quay",
-   "Podman Desktop",
-   "Argo CD"
-  ],
-  "why": "Satellite handles content, patching and provisioning at scale."
- },
- {
-  "topic": "Linux",
-  "text": "What does 'ls -a' also show?",
-  "answers": [
-   "Hidden dot files",
-   "Only folders",
-   "Disk usage",
-   "Open ports"
-  ],
-  "why": "The -a flag includes entries starting with a dot."
- },
- {
-  "topic": "Linux",
-  "text": "What is grep used for?",
-  "answers": [
-   "Searching text",
-   "Compressing files",
-   "Mounting disks",
-   "Editing images"
-  ],
-  "why": "grep prints lines that match a pattern."
- },
- {
-  "topic": "Linux",
-  "text": "In vim, how do you save and quit?",
-  "answers": [
-   ":wq",
-   ":q!",
-   "Ctrl+Q",
-   "exit"
-  ],
-  "why": ":wq writes the file and quits; :q! quits without saving."
- },
- {
-  "topic": "Linux",
-  "text": "Which key combo stops a running command?",
-  "answers": [
-   "Ctrl+C",
-   "Ctrl+V",
-   "Ctrl+S",
-   "Alt+F4"
-  ],
-  "why": "Ctrl+C sends SIGINT to the foreground process."
- },
- {
-  "topic": "Linux",
-  "text": "Which command changes file permissions?",
-  "answers": [
-   "chmod",
-   "chown",
-   "mkdir",
-   "touch"
-  ],
-  "why": "chmod changes permissions; chown changes the owner."
- },
- {
-  "topic": "Linux",
-  "text": "Run one command as root with...",
-  "answers": [
-   "sudo",
-   "pwd",
-   "whoami",
-   "echo"
-  ],
-  "why": "sudo runs a single command with elevated privileges."
- },
- {
-  "topic": "Linux",
-  "text": "Who started the Linux kernel in 1991?",
-  "answers": [
-   "Linus Torvalds",
-   "Ada Lovelace",
-   "Guido van Rossum",
-   "Grace Hopper"
-  ],
-  "why": "Linus Torvalds announced Linux in 1991."
- },
- {
-  "topic": "Containers",
-  "text": "What makes Podman different from many engines?",
-  "answers": [
-   "It needs no daemon",
-   "Windows only",
-   "Must run as root",
-   "Runs only VMs"
-  ],
-  "why": "Podman is daemonless and can run rootless containers."
- },
- {
-  "topic": "Containers",
-  "text": "Which Podman command lists running containers?",
-  "answers": [
-   "podman ps",
-   "podman pull",
-   "podman build",
-   "podman login"
-  ],
-  "why": "podman ps shows running containers; add -a for all."
- },
- {
-  "topic": "Containers",
-  "text": "Which tool builds OCI images without a daemon?",
-  "answers": [
-   "Buildah",
-   "Skopeo",
-   "Cockpit",
-   "Satellite"
-  ],
-  "why": "Buildah builds images; Skopeo copies and inspects them."
- },
- {
-  "topic": "Containers",
-  "text": "Skopeo is used to...",
-  "answers": [
-   "Copy and inspect images",
-   "Build VMs",
-   "Write playbooks",
-   "Monitor CPUs"
-  ],
-  "why": "Skopeo works with images in registries without pulling them locally."
- },
- {
-  "topic": "Containers",
-  "text": "Red Hat's freely redistributable base images?",
-  "answers": [
-   "UBI",
-   "AMI",
-   "ISO",
-   "OVA"
-  ],
-  "why": "Universal Base Images (UBI) can be shared freely and run anywhere."
- },
- {
-  "topic": "Containers",
-  "text": "A Containerfile is...",
-  "answers": [
-   "An image build recipe",
-   "A log file",
-   "A disk partition",
-   "A network config"
-  ],
-  "why": "A Containerfile (Dockerfile format) lists the steps to build an image."
- },
- {
-  "topic": "Containers",
-  "text": "Containers in one Podman pod share their...",
-  "answers": [
-   "Network namespace",
-   "Kernel version only",
-   "Password",
-   "Hard drive"
-  ],
-  "why": "Pods group containers that share a network namespace, like Kubernetes pods."
- },
- {
-  "topic": "Containers",
-  "text": "Red Hat's container registry product is...",
-  "answers": [
-   "Red Hat Quay",
-   "Red Hat Satellite",
-   "Red Hat Insights",
-   "Cockpit"
-  ],
-  "why": "Quay stores, scans and distributes container images."
- },
- {
-  "topic": "OpenShift",
-  "text": "OpenShift is built on top of...",
-  "answers": [
-   "Kubernetes",
-   "Hadoop",
-   "Mesos",
-   "Excel"
-  ],
-  "why": "OpenShift is an enterprise Kubernetes platform."
- },
- {
-  "topic": "OpenShift",
-  "text": "What is the OpenShift command-line tool?",
-  "answers": [
-   "oc",
-   "os",
-   "kc",
-   "rh"
-  ],
-  "why": "oc is the OpenShift CLI; it includes kubectl features."
- },
- {
-  "topic": "OpenShift",
-  "text": "Smallest deployable unit in Kubernetes?",
-  "answers": [
-   "Pod",
-   "Node",
-   "Cluster",
-   "Route"
-  ],
-  "why": "A pod is one or more containers scheduled together."
- },
- {
-  "topic": "OpenShift",
-  "text": "Which object exposes a service at a hostname?",
-  "answers": [
-   "Route",
-   "Secret",
-   "ConfigMap",
-   "PVC"
-  ],
-  "why": "An OpenShift Route publishes a service at an external hostname."
- },
- {
-  "topic": "OpenShift",
-  "text": "OpenShift 4 control plane nodes run...",
-  "answers": [
-   "RHEL CoreOS",
-   "Windows Server",
-   "FreeBSD",
-   "Alpine Linux"
-  ],
-  "why": "RHEL CoreOS is the immutable OS managed by the cluster."
- },
- {
-  "topic": "OpenShift",
-  "text": "Source-to-Image (S2I) does what?",
-  "answers": [
-   "Builds images from code",
-   "Deletes old pods",
-   "Encrypts secrets",
-   "Adds nodes"
-  ],
-  "why": "S2I injects source code into a builder image to produce a runnable image."
- },
- {
-  "topic": "OpenShift",
-  "text": "Where should you store a password in Kubernetes?",
-  "answers": [
-   "Secret",
-   "ConfigMap",
-   "Route",
-   "Label"
-  ],
-  "why": "Secrets hold sensitive data; ConfigMaps hold plain config."
- },
- {
-  "topic": "OpenShift",
-  "text": "A team's isolated space in OpenShift is a...",
-  "answers": [
-   "Project",
-   "Playbook",
-   "Repo",
-   "Volume"
-  ],
-  "why": "An OpenShift project is a Kubernetes namespace with extra annotations."
- },
- {
-  "topic": "OpenShift",
-  "text": "Kubernetes Operators automate...",
-  "answers": [
-   "App lifecycle tasks",
-   "BIOS updates",
-   "Email replies",
-   "Spreadsheets"
-  ],
-  "why": "Operators encode install, upgrade and day-2 operations as software."
- },
- {
-  "topic": "OpenShift",
-  "text": "Which runs VMs next to containers on OpenShift?",
-  "answers": [
-   "OpenShift Virtualization",
-   "Podman Desktop",
-   "Red Hat Quay",
-   "Skopeo"
-  ],
-  "why": "OpenShift Virtualization (based on KubeVirt) runs VMs as cluster workloads."
- },
- {
-  "topic": "OpenShift",
-  "text": "OpenShift GitOps is based on...",
-  "answers": [
-   "Argo CD",
-   "Nagios",
-   "FTP",
-   "Cron"
-  ],
-  "why": "OpenShift GitOps syncs cluster state from Git using Argo CD."
- },
- {
-  "topic": "OpenShift",
-  "text": "OpenShift Pipelines is based on...",
-  "answers": [
-   "Tekton",
-   "Make",
-   "Gradle",
-   "Cron"
-  ],
-  "why": "OpenShift Pipelines runs cloud-native CI/CD with Tekton."
- },
- {
-  "topic": "OpenShift",
-  "text": "Which platform builds and serves AI models on OpenShift?",
-  "answers": [
-   "OpenShift AI",
-   "Cockpit",
-   "Satellite",
-   "Skopeo"
-  ],
-  "why": "Red Hat OpenShift AI provides tools to train, tune and serve models."
- },
- {
-  "topic": "OpenShift",
-  "text": "Running more copies of an app is called...",
-  "answers": [
-   "Scaling replicas",
-   "Rebasing",
-   "Forking",
-   "Tainting"
-  ],
-  "why": "Scale a Deployment's replicas to run more pods."
- },
- {
-  "topic": "Ansible",
-  "text": "Ansible playbooks are written in...",
-  "answers": [
-   "YAML",
-   "XML",
-   "C++",
-   "Assembly"
-  ],
-  "why": "Playbooks are human-readable YAML."
- },
- {
-  "topic": "Ansible",
-  "text": "Ansible reaches Linux hosts mostly over...",
-  "answers": [
-   "SSH",
-   "Telnet",
-   "Bluetooth",
-   "FTP"
-  ],
-  "why": "Ansible is agentless and uses SSH for Linux hosts."
- },
- {
-  "topic": "Ansible",
-  "text": "Do managed nodes need an Ansible agent?",
-  "answers": [
-   "No, it's agentless",
-   "Yes, always",
-   "Only on Linux",
-   "Only on Macs"
-  ],
-  "why": "Nothing extra runs on managed nodes; Ansible pushes modules over SSH/WinRM."
- },
- {
-  "topic": "Ansible",
-  "text": "The list of hosts Ansible manages is the...",
-  "answers": [
-   "Inventory",
-   "Manifest",
-   "Registry",
-   "Kickstart"
-  ],
-  "why": "An inventory groups hosts and their variables."
- },
- {
-  "topic": "Ansible",
-  "text": "A reusable bundle of tasks, vars and handlers?",
-  "answers": [
-   "Role",
-   "Pod",
-   "Route",
-   "Image"
-  ],
-  "why": "Roles package automation so it can be shared and reused."
- },
- {
-  "topic": "Ansible",
-  "text": "Which command runs a playbook?",
-  "answers": [
-   "ansible-playbook",
-   "ansible-run",
-   "play-ansible",
-   "ansible-go"
-  ],
-  "why": "ansible-playbook site.yml runs a playbook."
- },
- {
-  "topic": "Ansible",
-  "text": "Same result no matter how often it runs?",
-  "answers": [
-   "Idempotency",
-   "Latency",
-   "Recursion",
-   "Entropy"
-  ],
-  "why": "Idempotent tasks only change things when needed."
- },
- {
-  "topic": "Ansible",
-  "text": "Shareable packages of roles and modules are...",
-  "answers": [
-   "Collections",
-   "Clusters",
-   "Containers",
-   "Commits"
-  ],
-  "why": "Ansible Content Collections bundle modules, roles and plugins."
- },
- {
-  "topic": "Ansible",
-  "text": "Event-Driven Ansible reacts to...",
-  "answers": [
-   "Events from sources",
-   "Only mouse clicks",
-   "Printer jams",
-   "Nothing"
-  ],
-  "why": "Rulebooks match events (alerts, webhooks) and trigger automation."
- },
- {
-  "topic": "Open Source",
-  "text": "Which license is 'copyleft'?",
-  "answers": [
-   "GPL",
-   "MIT",
-   "BSD",
-   "Apache 2.0"
-  ],
-  "why": "The GPL requires sharing source when you distribute changes."
- },
- {
-  "topic": "Open Source",
-  "text": "Upstream first means...",
-  "answers": [
-   "Contribute to the project",
-   "Fork and hide it",
-   "Buy a license",
-   "Avoid updates"
-  ],
-  "why": "Fixes go to the community project first so everyone benefits."
- }
+  // ---------------------------------------------------------------- 1 · Linux and RHEL
+  { id: 'dnf', level: 1, tier: 1, topic: 'RHEL', text: 'Which command installs a package on RHEL 9?',
+    answers: ['dnf install', 'apt install', 'rpm -qa', 'dnf search'],
+    why: 'DNF fetches the package and everything it depends on from your repositories. apt is Debian\'s tool, and rpm -qa only lists what is already installed.',
+    more: 'man dnf' },
+  { id: 'systemctl', level: 1, tier: 1, topic: 'RHEL', text: 'Which tool starts, stops and restarts services?',
+    answers: ['systemctl', 'journalctl', 'chkconfig', 'ps'],
+    why: 'systemctl tells systemd, which runs every service, what to do. journalctl only reads logs, and ps only lists processes.',
+    more: 'man systemctl' },
+  { id: 'journalctl', level: 1, tier: 1, topic: 'RHEL', text: 'A service failed. Which command shows its logs?',
+    answers: ['journalctl -u', 'systemctl enable', 'dmesg', 'lsof'],
+    why: 'systemd\'s journal collects the output of every service, so journalctl -u <unit> is the first place to look when one fails.',
+    more: 'man journalctl' },
+  { id: 'chmod', level: 1, tier: 1, topic: 'Linux', text: 'Which command changes who may read, write or run a file?',
+    answers: ['chmod', 'chown', 'chgrp', 'umask'],
+    why: 'chmod sets the read, write and execute bits. chown changes the owner instead, so it won\'t fix "Permission denied" on a script that isn\'t executable.',
+    more: 'man chmod' },
+  { id: 'grep', level: 1, tier: 1, topic: 'Linux', text: 'Which command finds lines with "error" inside a log?',
+    answers: ['grep', 'find', 'sort', 'cut'],
+    why: 'grep prints the lines that match a pattern, the quickest way to spot an error in a long log. find looks for files by name, not for text inside them.',
+    more: 'man grep' },
+  { id: 'sudo', level: 1, tier: 1, topic: 'Linux', text: 'How do you run one command with root rights?',
+    answers: ['sudo', 'whoami', 'chroot', 'id'],
+    why: 'sudo runs just that one command as root and records it, so you don\'t stay logged in as root where every typo has full power.',
+    more: 'man sudo' },
+  { id: 'ctrlc', level: 1, tier: 1, topic: 'Linux', text: 'Which keys stop the command running in your terminal?',
+    answers: ['Ctrl+C', 'Ctrl+Z', 'Ctrl+D', 'Ctrl+S'],
+    why: 'Ctrl+C sends an interrupt that asks the program to stop. Ctrl+Z only pauses it, and it keeps holding its files and ports until you resume or kill it.',
+    more: 'man 7 signal' },
+  { id: 'lsa', level: 1, tier: 1, topic: 'Linux', text: "What does 'ls -a' show that plain 'ls' hides?",
+    answers: ['Dot files', 'File sizes', 'File owners', 'Subfolder contents'],
+    why: 'Names that start with a dot, such as .bashrc, are hidden by default. Much of your personal configuration lives in them.',
+    more: 'man ls' },
+  { id: 'etc', level: 1, tier: 1, topic: 'Linux', text: 'Where do system-wide configuration files live?',
+    answers: ['/etc', '/var', '/usr/bin', '/home'],
+    why: '/etc holds system-wide settings, such as /etc/ssh/sshd_config. /var holds data that changes as the system runs, such as logs.',
+    more: 'man hier' },
+  { id: 'enable', level: 1, tier: 2, topic: 'RHEL', text: 'Which makes a service start again after every reboot?',
+    answers: ['systemctl enable', 'systemctl start', 'systemctl restart', 'systemctl status'],
+    why: 'start runs it now but not after a reboot; enable makes it start at boot. systemctl enable --now does both in one go.',
+    more: 'man systemctl' },
+  { id: 'selinux', level: 1, tier: 2, topic: 'RHEL', text: 'What does SELinux add to RHEL?',
+    answers: ['Mandatory access control', 'Full-disk encryption at boot', 'A packet-filtering firewall', 'Per-user disk quotas'],
+    why: 'SELinux lets each process touch only what its policy allows, so a hijacked web server can\'t read users\' home files, even when it runs as root.',
+    more: 'RHEL docs: Using SELinux' },
+  { id: 'firewallcmd', level: 1, tier: 2, topic: 'RHEL', text: 'Which tool opens a port in firewalld?',
+    answers: ['firewall-cmd', 'nmcli', 'ss', 'ip route'],
+    why: 'firewall-cmd changes firewalld\'s zones. Add --permanent too, or the change is lost at the next reload or reboot.',
+    more: 'man firewall-cmd' },
+  { id: 'rpm', level: 1, tier: 2, topic: 'RHEL', text: 'RHEL software is packaged in which format?',
+    answers: ['RPM', 'DEB', 'APK', 'MSI'],
+    why: 'RHEL packages are RPMs, signed by Red Hat. DNF checks the signature before it installs one, so a tampered package is refused.',
+    more: 'man rpm' },
+  { id: 'kickstart', level: 1, tier: 2, topic: 'RHEL', text: 'What is a Kickstart file for?',
+    answers: ['Unattended RHEL installs', 'Speeding up the boot process', 'Scheduling recurring jobs', 'Bootloader menu entries'],
+    why: 'A Kickstart file answers every installer question, so a hundred servers install the same way with nobody at the console.',
+    more: 'RHEL docs: Automatically installing RHEL' },
+  { id: 'vim', level: 1, tier: 2, topic: 'Linux', text: 'In vim, how do you save the file and quit?',
+    answers: [':wq', ':q!', ':w', ':e!'],
+    why: ':wq writes the file, then quits. :q! quits and throws your changes away, and :w saves but leaves you in the editor.',
+    more: 'vimtutor' },
+  { id: 'ss', level: 1, tier: 2, topic: 'Linux', text: 'Which command shows the process listening on a port?',
+    answers: ['ss -ltnp', 'ip addr', 'ping', 'lsblk'],
+    why: 'ss lists sockets: -l listening, -t TCP, -n numbers, -p the process. It tells you what is already holding port 80 when a web server won\'t start.',
+    more: 'man ss' },
+
+  // ---------------------------------------------------------------- 2 · Containers and Kubernetes
+  { id: 'image', level: 2, tier: 1, topic: 'Containers', text: 'What is a container image?',
+    answers: ['A packaged app template', 'A running copy of an app', 'A lightweight virtual machine', 'A backup of a server disk'],
+    why: 'An image holds the app and the files it needs; a container is a running copy of it. That is why one image can start many identical containers.',
+    more: 'podman.io: Getting started' },
+  { id: 'daemonless', level: 2, tier: 1, topic: 'Containers', text: "What sets Podman apart from Docker's classic design?",
+    answers: ['No background daemon', 'It uses its own image format', 'It only runs as root', 'It needs a Kubernetes cluster'],
+    why: 'Podman starts containers as ordinary child processes, so no always-on root service sits in the background to attack or to bring every container down with it.',
+    more: 'man podman' },
+  { id: 'containerfile', level: 2, tier: 1, topic: 'Containers', text: 'What is a Containerfile?',
+    answers: ['Steps to build an image', 'A list of containers', "A container's log", 'Registry login details'],
+    why: 'Its instructions (FROM, RUN, COPY) are the build steps, and RUN and COPY each add a layer. Keep it in Git and anyone can rebuild the image the same way.',
+    more: 'man Containerfile' },
+  { id: 'registry', level: 2, tier: 1, topic: 'Containers', text: 'Where are container images stored and shared?',
+    answers: ['A registry', 'A volume', 'A namespace', 'A node'],
+    why: 'A registry stores images by name and tag. podman pull downloads from one and podman push uploads to one, so every server can get the same image.',
+    more: 'man podman-pull' },
+  { id: 'pod', level: 2, tier: 1, topic: 'Kubernetes', text: 'What is the smallest unit Kubernetes schedules?',
+    answers: ['Pod', 'Container', 'Node', 'Deployment'],
+    why: 'Kubernetes places pods, not bare containers. The containers in a pod share one IP address and can share storage.',
+    more: 'kubernetes.io: Pods' },
+  { id: 'onk8s', level: 2, tier: 1, topic: 'OpenShift', text: 'OpenShift is built on which platform?',
+    answers: ['Kubernetes', 'OpenStack', 'Docker Swarm', 'Apache Mesos'],
+    why: 'OpenShift is Kubernetes with developer tools, security defaults and lifecycle management added, so what you learn about Kubernetes carries over.',
+    more: 'OpenShift docs: Architecture' },
+  { id: 'oc', level: 2, tier: 1, topic: 'OpenShift', text: "What is OpenShift's command-line tool called?",
+    answers: ['oc', 'kubeadm', 'minikube', 'helm'],
+    why: 'oc does what kubectl does and adds OpenShift commands such as oc login and oc new-project. kubeadm builds clusters; helm installs charts.',
+    more: 'OpenShift docs: CLI tools' },
+  { id: 'secret', level: 2, tier: 1, topic: 'Kubernetes', text: 'Where should a database password go in Kubernetes?',
+    answers: ['A Secret', 'A ConfigMap', 'A label', 'An annotation'],
+    why: 'Secrets keep sensitive values apart from plain settings so access can be limited. They are only base64-encoded unless encryption at rest is turned on.',
+    more: 'kubernetes.io: Secrets' },
+  { id: 'replicas', level: 2, tier: 2, topic: 'Kubernetes', text: 'How do you run more copies of an app in Kubernetes?',
+    answers: ['Raise replicas', 'Add containers to the pod', 'Add a ConfigMap', 'Restart the node'],
+    why: 'A Deployment keeps as many pods running as its replicas field asks for. Raise it and more start; more containers in one pod is still one copy.',
+    more: 'kubernetes.io: Deployments' },
+  { id: 'route', level: 2, tier: 2, topic: 'OpenShift', text: 'Which object publishes an app at a hostname outside the cluster?',
+    answers: ['Route', 'Service', 'ConfigMap', 'PersistentVolumeClaim'],
+    why: 'A Service gives pods one stable address inside the cluster; a Route publishes that Service at a hostname users can reach from outside.',
+    more: 'OpenShift docs: Routes' },
+  { id: 'project', level: 2, tier: 2, topic: 'OpenShift', text: "A team's own isolated space in OpenShift is a...",
+    answers: ['Project', 'Node', 'Cluster', 'Pod'],
+    why: 'A project is a Kubernetes namespace with extra metadata. Quotas and access rights are set per project, so one team can\'t change another\'s apps.',
+    more: 'OpenShift docs: Projects' },
+  { id: 'podnet', level: 2, tier: 2, topic: 'Kubernetes', text: 'Containers in the same pod share...',
+    answers: ['One network namespace', 'The same container image', 'One Containerfile', 'One root password'],
+    why: 'They share one IP address and talk over localhost. That is why a helper (sidecar) container goes in the same pod as the app it helps.',
+    more: 'kubernetes.io: Pods' },
+  { id: 'rootless', level: 2, tier: 2, topic: 'Containers', text: 'What does running a container rootless mean?',
+    answers: ['A normal user starts it', 'It has no base image', 'It has no network', 'It runs without a kernel'],
+    why: 'Someone who breaks out of a rootless container lands as an ordinary user on the host, not as root.',
+    more: 'RHEL docs: Building, running and managing containers' },
+  { id: 'selfheal', level: 2, tier: 2, topic: 'Kubernetes', text: "A Deployment's pod is deleted or its node fails. What happens next?",
+    answers: ['A new pod replaces it', 'The node reboots', 'The Deployment is deleted', 'It waits until you fix it'],
+    why: 'Its ReplicaSet sees one pod short and starts a replacement. Anything kept only in the old pod is gone; a crashed container is just restarted in place.',
+    more: 'kubernetes.io: Deployments' },
+  { id: 'pvc', level: 2, tier: 2, topic: 'Kubernetes', text: 'Where should data that must outlive a pod be kept?',
+    answers: ['A persistent volume', 'Inside the container image', 'In a ConfigMap', "In the pod's /tmp"],
+    why: "A container's own files are thrown away with it. A PersistentVolumeClaim gets storage that stays when the pod is replaced.",
+    more: 'kubernetes.io: Persistent volumes' },
+
+  // ---------------------------------------------------------------- 3 · Ansible and open source
+  { id: 'yaml', level: 3, tier: 1, topic: 'Ansible', text: 'Ansible playbooks are written in...',
+    answers: ['YAML', 'JSON', 'XML', 'TOML'],
+    why: 'YAML is plain text people can read and review in Git, so a playbook also documents how your systems are set up.',
+    more: 'docs.ansible.com: Playbooks' },
+  { id: 'ssh', level: 3, tier: 1, topic: 'Ansible', text: 'How does Ansible usually reach the Linux hosts it manages?',
+    answers: ['Over SSH, no agent', 'Through an installed agent', 'Over SNMP', 'Over remote desktop'],
+    why: 'Ansible connects over SSH and needs no agent on the host, so there is nothing extra to install, update or secure on every server.',
+    more: 'docs.ansible.com: Getting started' },
+  { id: 'inventory', level: 3, tier: 1, topic: 'Ansible', text: 'The list of hosts and groups Ansible manages is the...',
+    answers: ['Inventory', 'Playbook', 'Role', 'Fact cache'],
+    why: 'The inventory sorts hosts into groups such as webservers, so a play can target a group instead of naming every host.',
+    more: 'docs.ansible.com: Inventory' },
+  { id: 'playbookcmd', level: 3, tier: 1, topic: 'Ansible', text: 'Which command runs a playbook?',
+    answers: ['ansible-playbook', 'ansible-galaxy', 'ansible-doc', 'ansible-vault'],
+    why: 'ansible-playbook site.yml runs a playbook. ansible-galaxy installs collections, ansible-doc shows module help and ansible-vault encrypts secrets.',
+    more: 'man ansible-playbook' },
+  { id: 'idempotent', level: 3, tier: 1, topic: 'Ansible', text: 'A task that changes nothing when run again on a correct host is...',
+    answers: ['Idempotent', 'Concurrent', 'Recursive', 'Redundant'],
+    why: 'An idempotent task reports ok, not changed, the second time, so you can rerun a playbook safely to put back anything that drifted.',
+    more: 'docs.ansible.com: Glossary' },
+  { id: 'role', level: 3, tier: 1, topic: 'Ansible', text: 'A reusable bundle of tasks, variables and handlers is a...',
+    answers: ['Role', 'Inventory', 'Handler', 'Fact'],
+    why: 'A role packs everything for one job, say a web server, in a standard layout, so many playbooks reuse it instead of copying tasks.',
+    more: 'docs.ansible.com: Roles' },
+  { id: 'collection', level: 3, tier: 1, topic: 'Ansible', text: 'Shareable, versioned bundles of modules, roles and plugins are...',
+    answers: ['Collections', 'Inventories', 'Rulebooks', 'Templates'],
+    why: 'Collections such as ansible.posix are installed with ansible-galaxy at a set version, so a play gets the modules it was written for.',
+    more: 'docs.ansible.com: Using collections' },
+  { id: 'upstream', level: 3, tier: 1, topic: 'Open source', text: "What does 'upstream first' mean?",
+    answers: ['Fix it in the community project', 'Keep fixes in a private fork', 'Ship to paying customers first', 'Wait for the next major release'],
+    why: 'A fix accepted by the community project reaches everyone who uses it, and nobody has to carry it as a private patch forever.',
+    more: 'redhat.com: What is open source?' },
+  { id: 'opensource', level: 3, tier: 1, topic: 'Open source', text: 'What makes software open source?',
+    answers: ['Its licence: use, change, share', 'It is free of charge to download', 'Its code is published on GitHub', 'A foundation owns the copyright'],
+    why: 'It is the licence: anyone may use, study, change and share the code. The price and where the code is hosted don\'t decide it.',
+    more: 'opensource.org: The Open Source Definition' },
+  { id: 'handler', level: 3, tier: 2, topic: 'Ansible', text: 'Which runs only when a task reports "changed"?',
+    answers: ['A handler', 'A loop', 'A tag', 'A fact'],
+    why: 'Notify a handler from the task that edits a config file, and the service restarts only when the file really changed, not on every run.',
+    more: 'docs.ansible.com: Handlers' },
+  { id: 'check', level: 3, tier: 2, topic: 'Ansible', text: 'Which option previews what a playbook would change?',
+    answers: ['--check', '--list-hosts', '--syntax-check', '--step'],
+    why: '--check is a dry run: it reports what would change without changing it. Add --diff to see the lines. --syntax-check only checks the playbook syntax.',
+    more: 'docs.ansible.com: Check mode' },
+  { id: 'groupvars', level: 3, tier: 2, topic: 'Ansible', text: 'Where do variables for every host in the "web" group go?',
+    answers: ['group_vars/web.yml', 'host_vars/web.yml', 'roles/web/tasks', 'ansible.cfg'],
+    why: 'Files in group_vars/ apply to every host in that group; host_vars/ is for one host. Settings there keep playbooks the same for every environment.',
+    more: 'docs.ansible.com: Inventory' },
+  { id: 'eda', level: 3, tier: 2, topic: 'Ansible', text: 'Event-Driven Ansible starts automation when...',
+    answers: ['A rulebook matches an event', 'A user logs in to a host', 'A playbook finishes', 'Its nightly schedule comes up'],
+    why: 'A rulebook watches sources such as alerts and webhooks and runs a job when a condition matches, so a known fix starts without waiting for a person.',
+    more: 'docs.ansible.com: Event-Driven Ansible' },
+  { id: 'gpl', level: 3, tier: 2, topic: 'Open source', text: "Which licence is 'copyleft'?",
+    answers: ['GPL', 'MIT', 'Apache 2.0', 'BSD 3-Clause'],
+    why: 'If you distribute GPL software, changed or not, you must offer its source under the same licence. MIT, Apache and BSD let you keep changes closed.',
+    more: 'gnu.org: What is copyleft?' },
 ];

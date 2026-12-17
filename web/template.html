@@ -32,6 +32,7 @@ body { font-family: 'RH Text', system-ui, sans-serif; color: #e6f0ff; user-selec
 #streak { right: 1.2em; top: 6em; font-family: 'RH Mono'; color: #66ff99; font-size: .95em; text-shadow: 0 .1em 0 #000; }
 #qbox { left: 50%; transform: translateX(-50%); top: .75em; width: min(47.5em, calc(100% - 31em)); height: 5.25em; padding: .5em .9em; box-sizing: border-box; text-align: center; }
 #qtopic { position: absolute; left: .9em; top: .5em; background: #d90f1a; color: #fff; border-radius: 1em; padding: .1em .9em; font-family: 'RH Display'; font-weight: 700; font-size: .75em; min-width: 6em; }
+#qnum.again { color: #ffd84d; }
 #qnum { position: absolute; left: 9.6em; top: .55em; color: #99bfd9; font-family: 'RH Display'; font-weight: 700; font-size: .8em; }
 #qtext { margin-top: 1.25em; font-family: 'RH Display'; font-weight: 700; font-size: 1.32em; line-height: 1.15; text-shadow: 0 .08em 0 #000; }
 #timer { left: 50%; bottom: .9em; transform: translateX(-50%); width: 33.75em; height: 1.6em; }
@@ -56,7 +57,9 @@ body { font-family: 'RH Text', system-ui, sans-serif; color: #e6f0ff; user-selec
 .title { left: 0; right: 0; top: calc(var(--u) * 62); text-align: center; font-family: 'RH Display'; font-weight: 900; font-size: 4.75em; line-height: 1.1; color: #fff; text-shadow: 0 .05em .08em #000; }
 .title.mid { top: calc(var(--u) * 160); font-size: 3.75em; } .title.mid2 { top: calc(var(--u) * 34); font-size: 3.25em; } .title.red { color: #ff4d59; top: calc(var(--u) * 70); font-size: 4.5em; }
 .tag { left: 0; right: 0; top: calc(var(--u) * 150); text-align: center; font-family: 'RH Display'; font-weight: 700; font-size: 1.25em; text-shadow: 0 .1em 0 #000; }
-.menu { left: 50%; transform: translateX(-50%); top: calc(var(--u) * 214); width: 25em; padding: 1em 1.25em; box-sizing: border-box; }
+.learn { left: 50%; transform: translateX(-50%); top: calc(var(--u) * 188); width: 40em; text-align: center; font-size: 1em; line-height: 1.35; color: #e6f0ff; text-shadow: 0 .1em 0 #000; }
+.learn b { color: #ffd84d; font-family: 'RH Display'; }
+.menu { left: 50%; transform: translateX(-50%); top: calc(var(--u) * 262); width: 25em; padding: 1em 1.25em; box-sizing: border-box; }
 .item { height: 2.75em; line-height: 2.75em; margin: .25em 0; text-align: center; border-radius: .75em; font-family: 'RH Display'; font-weight: 700; font-size: 1.38em; color: #cce0f2; cursor: pointer; }
 .item.sel { background: #c70a14; border: 1.5px solid #ff8c8c; color: #fff; box-sizing: border-box; text-shadow: 0 .08em 0 #000; }
 .menu .item { font-size: 1.38em; height: 2em; line-height: 2em; }
@@ -70,6 +73,26 @@ body { font-family: 'RH Text', system-ui, sans-serif; color: #e6f0ff; user-selec
 .center { left: 0; right: 0; top: 40%; text-align: center; }
 .feedback { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 43.75em; padding: 1em 1.5em; box-sizing: border-box; text-align: center; }
 .feedback .ans { font-family: 'RH Display'; font-weight: 700; font-size: 1.3em; margin: .3em 0; }
+.feedback .pick { font-size: 1.05em; color: #ffb3b8; margin-top: .3em; }
+.feedback .small { margin-top: .3em; }
+.card { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40em; padding: 1.2em 2em; box-sizing: border-box; text-align: center; }
+.card .big { font-size: 2.4em; margin: .15em 0 .3em; }
+.goals { text-align: left; font-size: 1.12em; line-height: 1.4; margin: 0 auto .5em; max-width: 32em; }
+.goals ul, .can { margin: .3em 0 .2em; padding-left: 1.3em; }
+.review { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52em; max-height: 92%; padding: .9em 1.6em; box-sizing: border-box; display: flex; flex-direction: column; text-align: center; }
+.review .big { font-size: 2.6em; }
+.review .stats { margin: .1em 0 .5em; }
+.rlist { overflow-y: auto; text-align: left; flex: 1 1 auto; min-height: 0; padding-right: .5em; line-height: 1.35; overscroll-behavior: contain; }
+.rlist .lab { margin-top: .6em; }
+.can li { margin: .15em 0; }
+.miss { border-top: 1px solid rgba(77,191,230,.3); padding: .45em 0; font-size: .98em; }
+.mq { font-family: 'RH Display'; font-weight: 700; font-size: 1.05em; }
+.mw { color: #d9ebff; margin-top: .15em; } .mm { color: #99bfd9; font-size: .9em; margin-top: .1em; }
+.next { margin: .3em 0 .4em; }
+.review .btn { margin: .6em auto .2em; flex: none; }
+@media (prefers-reduced-motion: reduce) { .blink, .caret { animation: none; } }
+/* Portrait phones: the teaching cards fill the width at a readable size (the HUD stays landscape-first). */
+@media (orientation: portrait) { .card, .feedback, .review, .howto { width: 94vw; font-size: 3.3vw; } .review { max-height: 80vh; } }
 .feedback .why { font-size: 1.12em; color: #d9ebff; margin: .4em 0; }
 .over { left: 50%; transform: translateX(-50%); top: calc(var(--u) * 180); width: 41.25em; padding: 1em 1.8em; box-sizing: border-box; text-align: center; }
 .final { font-family: 'RH Mono'; font-size: 3.75em; line-height: 1.2; }
