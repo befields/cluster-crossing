@@ -8,6 +8,7 @@ import { Game, QUESTIONS, LEVELS, MODES, T } from './game.js';
 import { UI } from './ui.js';
 import { Sound } from './sound.js';
 import { runSelfTest } from './selftest.js';
+import { attachDemo } from './demo.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('view');
@@ -74,6 +75,9 @@ document.getElementById('ui').addEventListener('click', (e) => {
 game.snapCamera();
 window.game = game;
 window.CC = { QUESTIONS, LEVELS, MODES, T }; // read by the tests
+// the attract demo (not in the hidden-browser self-test and screenshot modes)
+const demo = params.has('selftest') || params.has('shot') ? null : attachDemo(game, sound, params);
+window.CCDemo = demo;
 
 let last = performance.now();
 if (params.has('selftest') || params.has('shot')) {
@@ -93,6 +97,7 @@ if (params.has('selftest') || params.has('shot')) {
     const dt = Math.max(0, (now - last) / 1000);
     last = now;
     game.update(dt);
+    if (demo) demo.tick();
     composer.render();
     requestAnimationFrame(frame);
   };
