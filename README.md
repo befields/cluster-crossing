@@ -41,6 +41,8 @@ A neon 3D crossing game with a quiz at the finish line. Dodge bug bots and deliv
 
 **Goal:** read the question, cross the board and hop into the right gate. A wrong gate costs no life; getting hit, falling in or running out of time does. **Modes:** PLAY is 10 questions over three levels; QUICK FIVE is 5 questions with slower traffic, for booths and first tries. Every rule, the pass mark and high scores: [`docs/how-to-play.md`](docs/how-to-play.md).
 
+**Demo:** leave the title alone for 20 seconds and the game plays itself for about 38 seconds: it reads the question, hops clear of the traffic, rides the movers and goes into the right gate, then the title comes back. Any key, click, tap or gamepad button ends it (that press does nothing else). It saves nothing, makes no sound, and never starts by itself with your system's reduced-motion setting on. `index.html?demo=1` starts it after 2 seconds and loops it; `&label=0` hides the DEMO label.
+
 ## Screenshots
 
 <table>
