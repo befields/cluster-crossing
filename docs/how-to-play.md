@@ -30,6 +30,7 @@ Products, their upstream projects and real tool output are Pod Hopper's job, so 
 - **Clear the round** with 7 of 10 right the first time (4 of 5 in Quick Five). There's an extra life every 5,000 points.
 - **Pause** (P or Esc) has How to play, music, sound effects and End round.
 - **Reduced motion:** with your system's reduce-motion setting on, the camera doesn't shake or drift and nothing blinks.
+- **Demo:** leave the title screen alone for 20 seconds and the game plays itself for about 38 seconds, like an arcade cabinet: the robot reads the question, crosses the traffic and the data stream and hops into the right gate, with a **DEMO · press any key** label under the question (**tap to play** on a touch screen). Any key, click, tap or gamepad button ends it at once and takes you back to the title; that press does nothing else. The demo is silent and saves nothing (no scores, no name). It never starts by itself with your system's reduce-motion setting on.
 
 All the numbers (lanes, speeds, timers, scoring) are in [`MECHANICS.md`](../MECHANICS.md).
 

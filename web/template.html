@@ -112,6 +112,14 @@ body { font-family: 'RH Text', system-ui, sans-serif; color: #e6f0ff; user-selec
 .low1 { left: 0; right: 0; bottom: 5.2em; text-align: center; font-size: 1.05em; }
 .low2 { left: 0; right: 0; bottom: 3.4em; text-align: center; font-size: 1.05em; }
 .low3 { left: 0; right: 0; bottom: 1.6em; text-align: center; }
+/* attract demo label: a neon plate under the question box */
+#demotag { position: absolute; left: 50%; top: 6.4em; transform: translateX(-50%); padding: .3em .9em .3em .35em; border-radius: .75em; white-space: nowrap;
+  background: rgba(8, 13, 23, .9); border: 1.5px solid #ffd84d; box-shadow: 0 0 .9em rgba(255, 216, 77, .35); font-family: 'RH Mono'; font-size: 1.05em; letter-spacing: .1em; color: #ffd84d; }
+#demotag[hidden] { display: none; }
+#demotag b { display: inline-block; padding: .05em .45em; margin-right: .2em; border-radius: .4em; background: #c70a14; border: 1.5px solid #ff8c8c; color: #fff; font-family: 'RH Display'; font-weight: 900; letter-spacing: .08em; }
+#demotag .tap { display: none; }
+@media (hover: none) and (pointer: coarse) { #demotag .key { display: none; } #demotag .tap { display: inline; } }
+@media (orientation: portrait) { #demotag { top: auto; bottom: 3.4em; font-size: 3vw; } }
 </style>
 </head>
 <body>
@@ -129,6 +137,7 @@ body { font-family: 'RH Text', system-ui, sans-serif; color: #e6f0ff; user-selec
     <div id="timer" class="panel"><div class="lab">TIME</div><div id="ttrack"><div id="tbar"></div></div><div id="tnum"></div></div>
   </div>
   <div id="screen"></div>
+  <div id="demotag" role="status" hidden><b>DEMO</b> <span class="key">· press any key</span><span class="tap">· tap to play</span></div>
   <div id="audio"></div>
 </div>
 <script>/*GAME*/</script>

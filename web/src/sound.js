@@ -62,7 +62,7 @@ export class Sound {
 
   play(name, vol = 1) {
     this.sfxPlayed++;
-    if (!this.sfxOn || !this.ctx || !this.buffers[name]) return;
+    if (this.hushed || !this.sfxOn || !this.ctx || !this.buffers[name]) return;
     const s = this.ctx.createBufferSource();
     s.buffer = this.buffers[name];
     const g = this.ctx.createGain();
@@ -73,7 +73,12 @@ export class Sound {
 
   setMusic(on) {
     this.musicOn = on; save('cc.musicOn', on);
-    if (this.ctx) this.musicGain.gain.setTargetAtTime(on ? 0.5 : 0, this.ctx.currentTime, 0.15);
+    if (this.ctx) this.musicGain.gain.setTargetAtTime(on && !this.hushed ? 0.5 : 0, this.ctx.currentTime, 0.15);
+  }
+  // the attract demo plays silently; hush saves nothing
+  hush(on) {
+    this.hushed = on;
+    if (this.ctx) this.musicGain.gain.setTargetAtTime(this.musicOn && !on ? 0.5 : 0, this.ctx.currentTime, 0.05);
   }
   setSfx(on) { this.sfxOn = on; save('cc.sfxOn', on); }
   toggleMusic() { this.setMusic(!this.musicOn); }
