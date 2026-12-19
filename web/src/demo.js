@@ -16,7 +16,9 @@ const ROAD_MARGIN = 0.22, RIDE_MARGIN = 0.2, EDGE = 6.8, NODES = 6000, MAX_STEPS
 export function attachDemo(game, sound, params) {
   const D = {
     on: false, loop: params.get('demo') === '1', label: params.get('label') !== '0',
-    started: 0, idleFrom: performance.now(), lastState: game.state, nextAt: 0, pads: '', swallow: 0, plan: null,
+    // the idle clock starts at the first tick, which main.js calls after the first frame is drawn: on a slow
+    // machine compiling the shaders for that frame takes seconds, and the title isn't on screen until it's done
+    started: 0, idleFrom: performance.now(), drawn: false, lastState: game.state, nextAt: 0, pads: '', swallow: 0, plan: null,
   };
   const tag = document.getElementById('demotag');
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -153,10 +155,11 @@ export function attachDemo(game, sound, params) {
     if (D.on) stop(true); else D.idleFrom = performance.now();
   }
 
-  // ---------------------------------------------------------------- called once a frame from main.js
+  // ---------------------------------------------------------------- called once a frame from main.js, after drawing
   function tick() {
     pads();
     const now = performance.now();
+    if (!D.drawn) { D.drawn = true; D.idleFrom = now; } // the title is on screen from now
     if (game.state !== D.lastState) { if (game.state === 'title') D.idleFrom = now; D.lastState = game.state; }
     if (D.on) {
       // the demo never reaches the end screen, the name entry or the high scores: it ends first

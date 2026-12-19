@@ -26,7 +26,7 @@ CI runs everything on every pull request: the build (and a check that the commit
 | `index.html?demo=1` | Starts the demo after 2 s of title and loops it (for a capture or a kiosk); the first real input stops the loop |
 | `index.html?demo=1&label=0` | The same without the DEMO label |
 
-`web/src/demo.js` drives it: a small look-ahead planner over the game's own lane model picks each hop (wait, or hop to a cell that stays clear of traffic, on a mover that won't sink, and only into the right gate), and the game runs its real rules. The 20 s idle wait is on the clock, but the demo's length is game time, so a slow machine (or software WebGL in the tests) still shows the whole run. It silences music and effects with `sound.hush()`, which saves nothing, and stops before the end-of-round screens, so it never writes scores or a name.
+`web/src/demo.js` drives it: a small look-ahead planner over the game's own lane model picks each hop (wait, or hop to a cell that stays clear of traffic, on a mover that won't sink, and only into the right gate), and the game runs its real rules. The 20 s idle wait is on the clock and starts once the first frame is drawn (compiling its shaders can take seconds on a slow machine, and the title isn't on screen until then), but the demo's length is game time, so a slow machine (or software WebGL in the tests) still shows the whole run. It silences music and effects with `sound.hush()`, which saves nothing, and stops before the end-of-round screens, so it never writes scores or a name.
 
 ## How it's made
 
