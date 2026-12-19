@@ -97,8 +97,8 @@ if (params.has('selftest') || params.has('shot')) {
     const dt = Math.max(0, (now - last) / 1000);
     last = now;
     game.update(dt);
-    if (demo) demo.tick();
     composer.render();
+    if (demo) demo.tick(); // after drawing: the demo's idle clock starts once the title is on screen
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
