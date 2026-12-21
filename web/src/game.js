@@ -142,6 +142,9 @@ export class Game {
   get speedMult() { return Math.min(1 + 0.07 * this.correctTotal, 2.1) * this.mode.speed; }
 
   buildLanes(lvl) {
+    // each pod ring has its own material (it blinks on its own); free them, or a booth left in attract mode
+    // keeps adding GPU materials every round. Everything else here uses shared, cached materials.
+    for (const l of this.lanes || []) for (const m of l.movers) for (const r of m.rings) r.material.dispose();
     while (this.movers.children.length) this.movers.remove(this.movers.children[0]);
     this.lanes = [];
     for (const d of laneDefs(lvl)) {
@@ -306,7 +309,7 @@ export class Game {
   }
 
   respawn() {
-    this.ppos.set(0, 0, 0); this.hopT = -1; this.riding = null; this.queued = null; this.pendingGate = -1; this.furthestRow = 0;
+    this.ppos.set(0, 0, 0); this.hopT = -1; this.riding = null; this.queued = null; this.pendingGate = -1; this.furthestRow = 0; this.pendingRow = -1;
     this.timerMax = (this.level >= 3 ? 40 : 45) + this.mode.extraTime;
     this.timer = this.timerMax;
     this.heroYawTarget = 0;
@@ -382,7 +385,9 @@ export class Game {
     this.pressDir(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
   }
 
-  pressDir(d) { if (this.hopping) this.queued = d; else this.tryHop(d); }
+  // One queued hop at most, and the newest press wins: a press while a hop is still queued replaces it
+  // instead of hopping at once and leaving the older direction to run later.
+  pressDir(d) { if (this.hopping || this.queued) this.queued = d; else this.tryHop(d); }
   inject(d) { this.injected.push(d); }
 
   menuKey(dir, confirm, n, act) {
@@ -453,9 +458,12 @@ export class Game {
   // ------------------------------------------------------------ frame update
   update(dt) {
     dt = Math.min(dt, 0.05);
-    this.time += dt;
+    // Paused (or How to play opened from the pause menu): the world's clock stops too, so sinking pods and
+    // traffic are exactly where they were when the player resumes.
+    const frozen = this.state === 'paused' || (this.state === 'howto' && this.howtoFrom === 'paused');
+    if (!frozen) this.time += dt;
     this.stateT += dt;
-    if (this.state !== 'paused') this.updateMovers(dt);
+    if (!frozen) this.updateMovers(dt);
     this.updateBits(dt);
     this.updateOrbs();
     this.updateGates();
@@ -507,6 +515,8 @@ export class Game {
         }
       }
     }
+    if (this.pendingRow > this.furthestRow) { this.addScore((this.pendingRow - this.furthestRow) * T.PtsRow); this.furthestRow = this.pendingRow; }
+    this.pendingRow = -1;
   }
 
   tryHop(d) {
@@ -546,13 +556,14 @@ export class Game {
   land() {
     this.ppos.copy(this.hopTo);
     const row = this.playerRow, kind = this.kindOf(row);
-    if (row > this.furthestRow && kind !== 'goal') { this.addScore((row - this.furthestRow) * T.PtsRow); this.furthestRow = row; }
     if (kind === 'stream') {
       const lane = this.laneAt(row);
       this.riding = lane ? lane.movers.find((m) => this.onMover(m, this.ppos.x)) || null : null;
       if (!this.riding) return this.die('FELL IN THE DATA STREAM!', 'splash');
       this.ppos.y = this.platformTop(this.riding);
     } else this.ppos.y = 0;
+    // row points wait for the road check at the end of this frame (updatePlaying), so a fatal landing earns nothing
+    if (row > this.furthestRow && kind !== 'goal') this.pendingRow = row;
     for (let i = this.orbs.length - 1; i >= 0; i--) {
       const o = this.orbs[i];
       if (o.row === row && Math.abs(o.x - this.ppos.x) < 0.5) {
@@ -614,6 +625,7 @@ export class Game {
 
   die(why, sfx = 'hit') {
     if (this.state !== 'playing') return;
+    this.pendingRow = -1;
     this.deathReason = why;
     this.setState('dying');
     if (!this.reduced) this.shake = 0.4;
@@ -631,7 +643,7 @@ export class Game {
   }
 
   gameOver() {
-    try { this.nameEntry = localStorage.getItem('cc.lastName') || ''; } catch { this.nameEntry = ''; }
+    try { const n = localStorage.getItem('cc.lastName') || ''; this.nameEntry = /^[A-Z0-9 ._-]{0,12}$/.test(n) ? n : ''; } catch { this.nameEntry = ''; }
     this.lastRank = -1;
     this.setState('name');
     this.sound.track('menu');
@@ -665,6 +677,7 @@ export class Game {
       const a = this.reduced ? 0.4 : this.time * 0.12;
       return [new THREE.Vector3(Math.sin(a) * 4, 11.5, 5.5), new THREE.Vector3(0, 0, -6)];
     }
+    if (this.camera.aspect < 0.8) return [new THREE.Vector3(0, 22, 2), new THREE.Vector3(0, 0, -6.3)]; // portrait phones: steeper view, bigger board
     return [new THREE.Vector3(0, 12.4, 6.3), new THREE.Vector3(0, 0, -6.3)];
   }
 

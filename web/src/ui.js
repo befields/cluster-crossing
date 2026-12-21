@@ -58,6 +58,12 @@ export class UI {
         $('qnum').classList.toggle('again', !!g.current.second);
         $('qtext').textContent = g.current.q.text;
         this.gateEls.forEach((el, i) => { el.querySelector('span').textContent = g.current.answers[i]; });
+        $('qanswers').replaceChildren(...g.current.answers.map((a, i) => {
+          const s = document.createElement('span'), b = document.createElement('b');
+          b.textContent = LETTERS[i]; b.style.background = css(GATE_COL[i]);
+          s.append(b, a);
+          return s;
+        }));
         this.questionDirty = false;
       }
       this.drawn.question = $('qtext').textContent.length > 0;
@@ -177,8 +183,8 @@ export class UI {
         <div class="lab">YOUR SCORE</div><div class="final">${g.score.toLocaleString('en-US')}</div>
         <div class="stats">Level ${g.level} · ${g.correctTotal} of ${g.asked} answered right · best streak ${g.bestStreak}</div>
         <div class="gold">${qual ? 'NEW HIGH SCORE! ENTER YOUR NAME' : 'ENTER YOUR NAME'}</div>
-        <div class="namebox">${esc(g.nameEntry)}<span class="caret">_</span></div>
-        <div class="small">Type with the keyboard (up to 12 letters) · BACKSPACE to fix · ENTER to save</div>
+        <div class="namebox" data-act="name">${esc(g.nameEntry)}<span class="caret">_</span></div>
+        <div class="small"><span class="key-only">Type with the keyboard (up to 12 letters) · BACKSPACE to fix · ENTER to save</span><span class="tap-only">Tap the red box to type your name (up to 12 letters)</span></div>
         <div class="btn" data-act="save">SAVE SCORE</div></div>`;
     } else if (s === 'scores') {
       const list = Scores.list();

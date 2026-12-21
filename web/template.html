@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; media-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Cluster Crossing: Open Source Tech Arcade</title>
 <style>
 /*FONTS*/
@@ -120,6 +121,33 @@ body { font-family: 'RH Text', system-ui, sans-serif; color: #e6f0ff; user-selec
 #demotag .tap { display: none; }
 @media (hover: none) and (pointer: coarse) { #demotag .key { display: none; } #demotag .tap { display: inline; } }
 @media (orientation: portrait) { #demotag { top: auto; bottom: 3.4em; font-size: 3vw; } }
+/* touch: a pause button, a real text box for the name, and tap wording */
+#qanswers { display: none; }
+#pausebtn { right: 1em; bottom: .7em; width: auto; height: auto; margin: 0; padding: 0 .9em; line-height: 2em; font-size: 1em; }
+#namein { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; pointer-events: none; }
+.tap-only { display: none; }
+@media (hover: none) and (pointer: coarse) { .tap-only { display: inline; } .key-only { display: none; } #audio { visibility: hidden; } }
+/* portrait phones: readable text, the answers listed in the question box, gates show only their letter */
+@media (orientation: portrait) {
+  :root { --u: calc(100vw / 400); }
+  #scorebox, #livebox { top: .6em; width: 10em; height: 4.2em; padding: .2em .7em; }
+  #scorebox { left: .6em; } #livebox { right: .6em; }
+  #score { font-size: 1.6em; }
+  #hi { left: 1.2em; top: 5em; } #streak { right: 1.2em; top: 5em; }
+  #qbox { top: 6.4em; left: .6em; right: .6em; width: auto; height: auto; transform: none; padding-bottom: .6em; }
+  #qtext { font-size: 1.15em; }
+  #qanswers { display: grid; grid-template-columns: 1fr 1fr; gap: .35em .6em; margin-top: .5em; text-align: left; font-family: 'RH Display'; font-weight: 700; }
+  #qanswers b { display: inline-block; min-width: 1.4em; margin-right: .3em; text-align: center; border-radius: .3em; color: #0d0d1a; }
+  .gate { width: 2.6em; } .gate span { display: none; }
+  #timer { left: 4.2em; right: 9.5em; width: auto; transform: none; }
+  #pausebtn { right: .6em; bottom: .5em; }
+  /* menus and score screens: their own, smaller scale so the wide panels fit */
+  #screen { --u: calc(100vw / 520); font-size: calc(var(--u) * 16); }
+  #screen .title { font-size: 3em; } #screen .title.mid { font-size: 2.6em; } #screen .title.red { font-size: 3em; }
+  #screen .learn { width: 92vw; } #screen .menu { top: calc(var(--u) * 300); }
+  #screen .title.mid2 { font-size: 2.3em; } #screen .title.mid { top: calc(var(--u) * 200); }
+  #screen .scores { width: 96vw; padding: .5em .4em; } #screen .scores table { font-size: 1.05em; }
+}
 </style>
 </head>
 <body>
@@ -130,12 +158,14 @@ body { font-family: 'RH Text', system-ui, sans-serif; color: #e6f0ff; user-selec
     <div id="hi"></div>
     <div id="livebox" class="panel"><div class="lab">LIVES</div><div class="lab r">LEVEL</div><div id="lives"></div><div id="level">1</div></div>
     <div id="streak"></div>
-    <div id="qbox" class="panel"><div id="qtopic"></div><div id="qnum"></div><div id="qtext"></div></div>
+    <div id="qbox" class="panel"><div id="qtopic"></div><div id="qnum"></div><div id="qtext"></div><div id="qanswers" aria-hidden="true"></div></div>
     <div id="gates"></div>
     <div id="pops"></div>
     <div id="banner" style="display:none"></div>
     <div id="timer" class="panel"><div class="lab">TIME</div><div id="ttrack"><div id="tbar"></div></div><div id="tnum"></div></div>
+    <div id="pausebtn" class="btn" data-act="pausebtn" role="button" aria-label="Pause">II</div>
   </div>
+  <input id="namein" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Your name">
   <div id="screen"></div>
   <div id="demotag" role="status" hidden><b>DEMO</b> <span class="key">· press any key</span><span class="tap">· tap to play</span></div>
   <div id="audio"></div>

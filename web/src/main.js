@@ -53,7 +53,9 @@ function resize() {
   composer.setSize(w, h);
   camera.aspect = w / h;
   // keep the whole board visible on tall/narrow screens
-  camera.fov = w / h < 1.5 ? 46 * (1.5 / (w / h)) ** 0.8 : 46;
+  // portrait phones: the camera looks down from higher (Game.camTarget), with a field of view that keeps the board's full width
+  const a = w / h;
+  camera.fov = a < 0.8 ? 2 * Math.atan(0.3877 / a) * 180 / Math.PI : a < 1.5 ? 46 * (1.5 / a) ** 0.8 : 46;
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -62,10 +64,24 @@ resize();
 const sound = new Sound();
 const ui = new UI();
 const game = new Game(renderer, scene, camera, sound, ui);
+// Phones have no keyboard until a text box has focus: tapping the name box focuses this hidden input.
+const nameIn = document.getElementById('namein');
+nameIn.addEventListener('input', () => {
+  if (game.state !== 'name') return;
+  game.nameEntry = nameIn.value.toUpperCase().replace(/[^A-Z0-9 ._-]/g, '').slice(0, 12);
+  nameIn.value = game.nameEntry;
+  ui.screenDirty = true;
+});
+nameIn.addEventListener('keydown', (e) => {
+  e.stopPropagation(); // the game's own key handler would add each letter twice
+  if (e.key === 'Enter') { e.preventDefault(); nameIn.blur(); if (game.state === 'name') game.submitName(); }
+});
 ui.onAct = (act, i) => {
   if (act === 'title') game.titleAction(i);
   else if (act === 'pause') game.pauseAction(i);
-  else if (act === 'save') game.submitName();
+  else if (act === 'save') { nameIn.blur(); game.submitName(); }
+  else if (act === 'name' && game.state === 'name') { nameIn.value = game.nameEntry; nameIn.focus(); }
+  else if (act === 'pausebtn' && game.state === 'playing') { sound.play('select'); game.setState('paused'); }
   else if (act === 'back') { sound.play('select'); game.setState(game.howtoFrom); }
   else if (act === 'continue') game.confirmStep();
 };
